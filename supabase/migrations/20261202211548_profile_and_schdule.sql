@@ -1,12 +1,14 @@
 create table profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null,
-  email text not null,
   phone text,
   role text not null default 'patient' check (role in ('patient', 'staff')),
   clinic_id uuid references clinics(id) on delete set null,
   created_at timestamptz not null default now(),
-  check (role = 'patient' or clinic_id is not null)
+  constraint profiles_role_clinic_check check (
+    (role = 'patient' and clinic_id is null)
+    or (role = 'staff' and clinic_id is not null)
+  )
 );
 
 create table doctor_schedules (

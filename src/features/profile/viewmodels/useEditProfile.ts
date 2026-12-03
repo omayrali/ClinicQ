@@ -87,7 +87,7 @@ export function useEditProfile() {
       values.email.trim().toLowerCase() !== user.email.toLowerCase() ||
       values.password
     ) {
-      setError(ERROR_MESSAGES.credentialsChangeUnavailable);
+      setError(ERROR_MESSAGES.CREDENTIALS_CHANGE_UNAVAILABLE);
       return;
     }
 

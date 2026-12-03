@@ -26,6 +26,7 @@ export const SLOT_ERRORS = {
   UPDATE_FAILED: "Could not update the appointment slot",
   NOT_FOUND: "Slot not found",
   TAKEN: "This slot is no longer available",
+  NOT_SELECTED: "Please select a time slot",
 };
 
 export const APPOINTMENT_ERRORS = {

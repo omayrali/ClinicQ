@@ -9,6 +9,7 @@ import { getSlotsByDoctor } from "@/data/repositories/slot.repo";
 import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile";
 import type { Appointment } from "@/models/appointment.model";
 import type { Slot } from "@/models/slot.model";
+import { SLOT_ERRORS } from "@/constants/error.constants";
 import { getErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
@@ -51,6 +52,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
   const [chosenDate, setChosenDate] = useState("");
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [slotError, setSlotError] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [booked, setBooked] = useState<{
     appointment: Appointment;
@@ -76,15 +78,22 @@ export function useBooking(doctorId: string, appointmentId?: string) {
   function selectDate(date: string) {
     setChosenDate(date);
     setSelectedSlotId("");
+    setSlotError("");
     setBookingError("");
   }
 
   function selectSlot(slotId: string) {
     setSelectedSlotId(slotId);
+    setSlotError("");
     setBookingError("");
   }
 
   function confirm() {
+    if (!selectedSlot) {
+      setSlotError(SLOT_ERRORS.NOT_SELECTED);
+      return;
+    }
+
     Alert.alert(
       "Confirm appointment",
       "Are you sure you want to confirm this appointment?",
@@ -172,6 +181,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     selectSlot,
     confirm,
     submitting,
+    slotError,
     bookingError,
     booked,
   };

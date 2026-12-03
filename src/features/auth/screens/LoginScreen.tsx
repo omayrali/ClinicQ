@@ -4,9 +4,11 @@ import { Text } from "@/components/ui/text";
 import { AuthField } from "@/features/auth/components/AuthField";
 import { AuthTabs } from "@/features/auth/components/AuthTabs";
 import { useLogin } from "@/features/auth/viewmodels/useLogin";
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 export function LoginScreen() {
+  const router = useRouter();
   const {
     email,
     setEmail,
@@ -56,6 +58,10 @@ export function LoginScreen() {
           <Text className="font-inter-semibold text-lg">
             {loading ? "Logging in..." : "Login"}
           </Text>
+        </Button>
+
+        <Button variant="link" onPress={() => router.push("/forgot-password")}>
+          <Text>Forgot password?</Text>
         </Button>
       </View>
     </Screen>

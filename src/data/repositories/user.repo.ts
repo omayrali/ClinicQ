@@ -35,7 +35,7 @@ async function findProfile(id: string): Promise<ProfileRow | null> {
     .maybeSingle();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.profileLoadFailed);
+    throw new RepositoryError(ERROR_MESSAGES.PROFILE_LOAD_FAILED);
   }
 
   return data;
@@ -53,7 +53,7 @@ async function createProfile(
     .single();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.profileSaveFailed);
+    throw new RepositoryError(ERROR_MESSAGES.PROFILE_SAVE_FAILED);
   }
 
   return data;
@@ -112,7 +112,7 @@ export async function register(
   }
 
   if (!data.user || !data.session) {
-    throw new RepositoryError(ERROR_MESSAGES.accountCreationFailed);
+    throw new RepositoryError(ERROR_MESSAGES.ACCOUNT_CREATION_FAILED);
   }
 
   const profile = await createProfile(data.user.id, name, phone);
@@ -155,7 +155,7 @@ export async function updateUser(
     .single();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.profileUpdateFailed);
+    throw new RepositoryError(ERROR_MESSAGES.PROFILE_UPDATE_FAILED);
   }
 
   const email = await getSignedInEmail();

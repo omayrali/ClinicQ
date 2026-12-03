@@ -127,7 +127,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
         return;
       }
 
-      const appointment = await bookAppointment(user.id, selectedSlot.id);
+      const appointment = await bookAppointment(selectedSlot.id);
 
       await createNotification({
         userId: user.id,

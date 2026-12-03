@@ -1,13 +1,47 @@
+import { NOTIFICATION_ERRORS } from "@/constants/error.constants";
 import { notifications } from "@/data/mock/notifications.mock";
-import type { Notification } from "@/models/notification.model";
+import { supabase } from "@/data/supabase";
+import type { Notification, NotificationType } from "@/models/notification.model";
+import { RepositoryError } from "@/utils/errors";
+
+type NotificationRow = {
+  id: string;
+  user_id: string;
+  appointment_id: string | null;
+  type: NotificationType;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+};
+
+function toNotification(row: NotificationRow): Notification {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    appointmentId: row.appointment_id ?? undefined,
+    type: row.type,
+    title: row.title,
+    message: row.message,
+    isRead: row.is_read,
+    createdAt: row.created_at,
+  };
+}
 
 export async function getNotifications(
   userId: string,
 ): Promise<Notification[]> {
-  return notifications
-    .filter((n) => n.userId === userId)
-    .map((n) => ({ ...n }))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new RepositoryError(NOTIFICATION_ERRORS.LOAD_FAILED);
+  }
+
+  return data.map(toNotification);
 }
 
 export async function markAsRead(id: string): Promise<void> {

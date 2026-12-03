@@ -1,5 +1,4 @@
 import { NOTIFICATION_ERRORS } from "@/constants/error.constants";
-import { notifications } from "@/data/mock/notifications.mock";
 import { supabase } from "@/data/supabase";
 import type { Notification, NotificationType } from "@/models/notification.model";
 import { RepositoryError } from "@/utils/errors";
@@ -45,20 +44,35 @@ export async function getNotifications(
 }
 
 export async function markAsRead(id: string): Promise<void> {
-  const notification = notifications.find((n) => n.id === id);
-  if (!notification) throw new Error("Notification not found");
-  notification.isRead = true;
+  const { data, error } = await supabase
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("id", id)
+    .select();
+
+  if (error || data.length === 0) {
+    throw new RepositoryError(NOTIFICATION_ERRORS.UPDATE_FAILED);
+  }
 }
 
 export async function createNotification(
-  data: Omit<Notification, "id" | "isRead" | "createdAt">,
+  notification: Omit<Notification, "id" | "isRead" | "createdAt">,
 ): Promise<Notification> {
-  const notification: Notification = {
-    ...data,
-    id: `n${Date.now()}`,
-    isRead: false,
-    createdAt: new Date().toISOString(),
-  };
-  notifications.push(notification);
-  return { ...notification };
+  const { data, error } = await supabase
+    .from("notifications")
+    .insert({
+      user_id: notification.userId,
+      appointment_id: notification.appointmentId ?? null,
+      type: notification.type,
+      title: notification.title,
+      message: notification.message,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    throw new RepositoryError(NOTIFICATION_ERRORS.CREATE_FAILED);
+  }
+
+  return toNotification(data);
 }

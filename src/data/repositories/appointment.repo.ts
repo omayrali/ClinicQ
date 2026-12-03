@@ -1,6 +1,47 @@
+import { APPOINTMENT_ERRORS } from "@/constants/error.constants";
 import { appointments } from "@/data/mock/appointments.mock";
-import type { Appointment } from "@/models/appointment.model";
-import { findSlot, setSlotStatus } from "./slot.repo";
+import { supabase } from "@/data/supabase";
+import type { Appointment, AppointmentStatus } from "@/models/appointment.model";
+import {
+  AppointmentNotFoundError,
+  RepositoryError,
+  SlotTakenError,
+} from "@/utils/errors";
+import { findSlot } from "./slot.repo";
+
+type AppointmentRow = {
+  id: string;
+  patient_id: string;
+  slot_id: string;
+  status: AppointmentStatus;
+  created_at: string;
+};
+
+type AppointmentWithSlotRow = AppointmentRow & {
+  slot: { date: string; start_time: string };
+};
+
+function toAppointment(row: AppointmentRow): Appointment {
+  return {
+    id: row.id,
+    patientId: row.patient_id,
+    slotId: row.slot_id,
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+function getSlotTime(row: AppointmentWithSlotRow): string {
+  return row.slot.date + row.slot.start_time;
+}
+
+function toBookingError(message: string, fallback: string): RepositoryError {
+  if (message === "slot_taken") {
+    return new SlotTakenError();
+  }
+
+  return new RepositoryError(fallback);
+}
 
 function findAppointment(id: string): Appointment {
   const appointment = appointments.find((a) => a.id === id);
@@ -21,20 +62,21 @@ function sortByTime(list: Appointment[]): Appointment[] {
   return list.sort((a, b) => key(a).localeCompare(key(b)));
 }
 
-function checkSlotAvailable(slotId: string): void {
-  if (findSlot(slotId).status !== "available") {
-    throw new Error("Slot is no longer available");
-  }
-}
-
 export async function getAppointmentsByPatient(
   patientId: string,
 ): Promise<Appointment[]> {
-  return sortByTime(
-    appointments
-      .filter((a) => a.patientId === patientId)
-      .map((a) => ({ ...a })),
-  );
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("*, slot:slots(date, start_time)")
+    .eq("patient_id", patientId);
+
+  if (error) {
+    throw new RepositoryError(APPOINTMENT_ERRORS.LOAD_FAILED);
+  }
+
+  return data
+    .sort((a, b) => getSlotTime(a).localeCompare(getSlotTime(b)))
+    .map(toAppointment);
 }
 
 export async function getAppointmentsByDoctor(
@@ -52,60 +94,69 @@ export async function getAppointmentsByDoctor(
 }
 
 export async function getAppointmentById(id: string): Promise<Appointment> {
-  return { ...findAppointment(id) };
-}
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
 
+  if (error) {
+    throw new RepositoryError(APPOINTMENT_ERRORS.LOAD_FAILED);
+  }
+
+  if (!data) {
+    throw new AppointmentNotFoundError();
+  }
+
+  return toAppointment(data);
+}
 
 export async function getAllAppointments(): Promise<Appointment[]> {
   return [...appointments].map((appointments) => ({ ...appointments }));
 }
 
+export async function bookAppointment(slotId: string): Promise<Appointment> {
+  const { data, error } = await supabase.rpc("book_appointment", {
+    p_slot_id: slotId,
+  });
 
-export async function bookAppointment(
-  patientId: string,
-  slotId: string,
-): Promise<Appointment> {
-  checkSlotAvailable(slotId);
+  if (error) {
+    throw toBookingError(error.message, APPOINTMENT_ERRORS.BOOK_FAILED);
+  }
 
-  const appointment: Appointment = {
-    id: `a${Date.now()}`,
-    patientId,
-    slotId,
-    status: "upcoming",
-    createdAt: new Date().toISOString(),
-  };
-
-  appointments.push(appointment);
-  await setSlotStatus(slotId, "booked");
-
-  return { ...appointment };
+  return toAppointment(data);
 }
 
 export async function cancelAppointment(id: string): Promise<void> {
-  const appointment = findAppointment(id);
+  const { error } = await supabase.rpc("cancel_appointment", {
+    p_appointment_id: id,
+  });
 
-  if (appointment.status !== "upcoming") {
-    throw new Error("Only upcoming appointments can be cancelled");
+  if (error?.message === "appointment_not_upcoming") {
+    throw new RepositoryError(APPOINTMENT_ERRORS.CANNOT_CANCEL);
   }
 
-  appointment.status = "cancelled";
-  await setSlotStatus(appointment.slotId, "available");
+  if (error) {
+    throw toBookingError(error.message, APPOINTMENT_ERRORS.UPDATE_FAILED);
+  }
 }
 
 export async function rescheduleAppointment(
   id: string,
   newSlotId: string,
 ): Promise<void> {
-  const appointment = findAppointment(id);
+  const { error } = await supabase.rpc("reschedule_appointment", {
+    p_appointment_id: id,
+    p_new_slot_id: newSlotId,
+  });
 
-  if (appointment.status !== "upcoming") {
-    throw new Error("Only upcoming appointments can be rescheduled");
+  if (error?.message === "appointment_not_upcoming") {
+    throw new RepositoryError(APPOINTMENT_ERRORS.CANNOT_RESCHEDULE);
   }
 
-  checkSlotAvailable(newSlotId);
-  await setSlotStatus(appointment.slotId, "available");
-  await setSlotStatus(newSlotId, "booked");
-  appointment.slotId = newSlotId;
+  if (error) {
+    throw toBookingError(error.message, APPOINTMENT_ERRORS.UPDATE_FAILED);
+  }
 }
 
 export async function completeAppointment(id: string): Promise<void> {

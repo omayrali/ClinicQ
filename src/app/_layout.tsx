@@ -8,12 +8,17 @@ import {
 import "../../global.css";
 
 import { SessionProvider, useSession } from "@/context/SessionContext";
+import {
+  configureLocalNotifications,
+  requestNotificationPermission,
+} from "@/services/localNotification.service";
 import { PortalHost } from "@rn-primitives/portal";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
 SplashScreen.preventAutoHideAsync();
+configureLocalNotifications();
 
 function RootNavigator() {
   const { user, isLoading } = useSession();
@@ -24,6 +29,12 @@ function RootNavigator() {
       SplashScreen.hideAsync();
     }
   }, [isLoading]);
+
+  useEffect(() => {
+    requestNotificationPermission().catch((error) =>
+      console.warn("Notification permission failed", error),
+    );
+  }, []);
 
   if (isLoading) {
     return null;

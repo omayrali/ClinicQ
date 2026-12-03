@@ -14,6 +14,7 @@ export function LoginScreen() {
     setPassword,
     emailError,
     passwordError,
+    formError,
     loading,
     submit,
   } = useLogin();
@@ -46,6 +47,10 @@ export function LoginScreen() {
             autoCapitalize="none"
           />
         </View>
+
+        {formError !== "" && (
+          <Text className="text-md text-danger">{formError}</Text>
+        )}
 
         <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
           <Text className="font-inter-semibold text-lg">

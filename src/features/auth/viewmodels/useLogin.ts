@@ -1,6 +1,8 @@
+import { ERROR_MESSAGES } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { login } from "@/data/repositories/user.repo";
 import { loginSchema } from "@/features/auth/schemas/loginSchema";
+import { InvalidCredentialsError } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -13,16 +15,19 @@ export function useLogin() {
   const [password, setPasswordValue] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function setEmail(value: string) {
     setEmailValue(value);
     setEmailError("");
+    setFormError("");
   }
 
   function setPassword(value: string) {
     setPasswordValue(value);
     setPasswordError("");
+    setFormError("");
   }
 
   async function submit() {
@@ -42,9 +47,13 @@ export function useLogin() {
       signIn(user);
       router.replace("/");
     } catch (error) {
-      setPasswordError(
-        error instanceof Error ? error.message : "Something went wrong",
-      );
+      if (error instanceof InvalidCredentialsError) {
+        setPasswordError(error.message);
+      } else {
+        setFormError(
+          error instanceof Error ? error.message : ERROR_MESSAGES.GENERIC,
+        );
+      }
       setLoading(false);
     }
   }
@@ -56,6 +65,7 @@ export function useLogin() {
     setPassword,
     emailError,
     passwordError,
+    formError,
     loading,
     submit,
   };

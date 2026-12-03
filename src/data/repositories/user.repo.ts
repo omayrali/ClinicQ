@@ -27,15 +27,33 @@ function toUser(profile: ProfileRow, email: string): User {
   };
 }
 
-async function getProfile(id: string): Promise<ProfileRow> {
+async function findProfile(id: string): Promise<ProfileRow | null> {
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new RepositoryError(ERROR_MESSAGES.profileLoadFailed);
+  }
+
+  return data;
+}
+
+async function createProfile(
+  id: string,
+  name: string,
+  phone: string,
+): Promise<ProfileRow> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({ id, name, phone, role: "patient" })
+    .select()
     .single();
 
   if (error) {
-    throw new UserNotFoundError();
+    throw new RepositoryError(ERROR_MESSAGES.profileSaveFailed);
   }
 
   return data;
@@ -64,7 +82,13 @@ export async function login(email: string, password: string): Promise<User> {
     throw new RepositoryError(error.message);
   }
 
-  const profile = await getProfile(data.user.id);
+  let profile = await findProfile(data.user.id);
+
+  if (!profile) {
+    const { name, phone } = data.user.user_metadata;
+    profile = await createProfile(data.user.id, name ?? "", phone ?? "");
+  }
+
   return toUser(profile, data.user.email ?? email);
 }
 
@@ -74,7 +98,11 @@ export async function register(
   phone: string,
   password: string,
 ): Promise<User> {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { name, phone } },
+  });
 
   if (error) {
     if (error.code === "user_already_exists" || error.code === "email_exists") {
@@ -87,16 +115,7 @@ export async function register(
     throw new RepositoryError(ERROR_MESSAGES.accountCreationFailed);
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .insert({ id: data.user.id, name, phone, role: "patient" })
-    .select()
-    .single();
-
-  if (profileError) {
-    throw new RepositoryError(ERROR_MESSAGES.profileSaveFailed);
-  }
-
+  const profile = await createProfile(data.user.id, name, phone);
   return toUser(profile, data.user.email ?? email);
 }
 
@@ -115,7 +134,12 @@ export async function getUserById(id: string): Promise<User> {
     throw new UserNotFoundError();
   }
 
-  const profile = await getProfile(id);
+  const profile = await findProfile(id);
+
+  if (!profile) {
+    throw new UserNotFoundError();
+  }
+
   return toUser(profile, data.user.email ?? "");
 }
 

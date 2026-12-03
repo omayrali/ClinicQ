@@ -9,7 +9,8 @@ import { View } from "react-native";
 
 export function RegisterScreen() {
   const router = useRouter();
-  const { values, setValue, errors, loading, submit } = useRegister();
+  const { values, setValue, errors, formError, loading, submit } =
+    useRegister();
 
   return (
     <Screen scroll>
@@ -67,6 +68,10 @@ export function RegisterScreen() {
             autoCapitalize="none"
           />
         </View>
+
+        {formError !== "" && (
+          <Text className="text-md text-danger">{formError}</Text>
+        )}
 
         <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
           <Text className="font-inter-semibold text-lg">

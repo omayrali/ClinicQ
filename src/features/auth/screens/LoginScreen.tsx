@@ -4,9 +4,11 @@ import { Text } from "@/components/ui/text";
 import { AuthField } from "@/features/auth/components/AuthField";
 import { AuthTabs } from "@/features/auth/components/AuthTabs";
 import { useLogin } from "@/features/auth/viewmodels/useLogin";
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 export function LoginScreen() {
+  const router = useRouter();
   const {
     email,
     setEmail,
@@ -14,6 +16,7 @@ export function LoginScreen() {
     setPassword,
     emailError,
     passwordError,
+    formError,
     loading,
     submit,
   } = useLogin();
@@ -47,10 +50,18 @@ export function LoginScreen() {
           />
         </View>
 
+        {formError !== "" && (
+          <Text className="text-md text-danger">{formError}</Text>
+        )}
+
         <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
           <Text className="font-inter-semibold text-lg">
             {loading ? "Logging in..." : "Login"}
           </Text>
+        </Button>
+
+        <Button variant="link" onPress={() => router.push("/forgot-password")}>
+          <Text>Forgot password?</Text>
         </Button>
       </View>
     </Screen>

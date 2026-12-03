@@ -1,3 +1,4 @@
+import { PROFILE_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { login, updateUser } from "@/data/repositories/user.repo";
@@ -82,24 +83,27 @@ export function useEditProfile() {
       setError("Passwords do not match");
       return;
     }
+    if (
+      values.email.trim().toLowerCase() !== user.email.toLowerCase() ||
+      values.password
+    ) {
+      setError(PROFILE_ERRORS.CREDENTIALS_CHANGE_UNAVAILABLE);
+      return;
+    }
 
     setSaving(true);
 
     try {
       const updated = await updateUser(user.id, {
         name: values.name.trim(),
-        email: values.email.trim(),
         phone: values.phone.trim(),
-        ...(values.password ? { password: values.password } : {}),
       });
       signIn(updated);
       await createNotification({
         userId: user.id,
         type: "general",
         title: "Profile updated",
-        message: values.password
-          ? "Your password has been changed"
-          : "Your profile details have changed.",
+        message: "Your profile details have changed.",
       });
       Alert.alert("Profile updated", "Your changes have been saved.");
       router.back();

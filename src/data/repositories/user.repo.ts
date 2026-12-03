@@ -1,30 +1,96 @@
-import { users } from "@/data/mock/users.mock";
-import type { User } from "@/models/user.model";
+import { AUTH_ERRORS, PROFILE_ERRORS } from "@/constants/error.constants";
+import { supabase } from "@/data/supabase";
+import type { User, UserRole } from "@/models/user.model";
+import {
+  EmailTakenError,
+  InvalidCredentialsError,
+  InvalidResetCodeError,
+  RepositoryError,
+  UserNotFoundError,
+} from "@/utils/errors";
 
-function findUser(id: string): User {
-  const user = users.find((u) => u.id === id);
+type ProfileRow = {
+  id: string;
+  name: string;
+  phone: string | null;
+  role: UserRole;
+  clinic_id: string | null;
+};
 
-  if (!user) {
-    throw new Error("User not found");
-  }
-
-  return user;
+function toUser(profile: ProfileRow, email: string): User {
+  return {
+    id: profile.id,
+    name: profile.name,
+    email,
+    phone: profile.phone ?? "",
+    role: profile.role,
+    clinicId: profile.clinic_id ?? undefined,
+  };
 }
 
-function findUserByEmail(email: string): User | undefined {
-  return users.find(
-    (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-  );
+async function findProfile(id: string): Promise<ProfileRow | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new RepositoryError(PROFILE_ERRORS.LOAD_FAILED);
+  }
+
+  return data;
+}
+
+async function createProfile(
+  id: string,
+  name: string,
+  phone: string,
+): Promise<ProfileRow> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({ id, name, phone, role: "patient" })
+    .select()
+    .single();
+
+  if (error) {
+    throw new RepositoryError(PROFILE_ERRORS.SAVE_FAILED);
+  }
+
+  return data;
+}
+
+async function getSignedInEmail(): Promise<string> {
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    throw new UserNotFoundError();
+  }
+
+  return data.user.email ?? "";
 }
 
 export async function login(email: string, password: string): Promise<User> {
-  const user = findUserByEmail(email);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
-  if (!user || user.password !== password) {
-    throw new Error("Incorrect email or password");
+  if (error) {
+    if (error.code === "invalid_credentials") {
+      throw new InvalidCredentialsError();
+    }
+    throw new RepositoryError(error.message);
   }
 
-  return { ...user };
+  let profile = await findProfile(data.user.id);
+
+  if (!profile) {
+    const { name, phone } = data.user.user_metadata;
+    profile = await createProfile(data.user.id, name ?? "", phone ?? "");
+  }
+
+  return toUser(profile, data.user.email ?? email);
 }
 
 export async function register(
@@ -33,41 +99,100 @@ export async function register(
   phone: string,
   password: string,
 ): Promise<User> {
-  if (findUserByEmail(email)) {
-    throw new Error("An account with this email already exists");
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { name, phone } },
+  });
+
+  if (error) {
+    if (error.code === "user_already_exists" || error.code === "email_exists") {
+      throw new EmailTakenError();
+    }
+    throw new RepositoryError(error.message);
   }
 
-  const user: User = {
-    id: `p${Date.now()}`,
-    name,
-    email: email.trim(),
-    password,
-    phone,
-    role: "patient",
-  };
+  if (!data.user || !data.session) {
+    throw new RepositoryError(AUTH_ERRORS.ACCOUNT_CREATION_FAILED);
+  }
 
-  users.push(user);
-  return { ...user };
+  const profile = await createProfile(data.user.id, name, phone);
+  return toUser(profile, data.user.email ?? email);
+}
+
+export async function logout(): Promise<void> {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    throw new RepositoryError(error.message);
+  }
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+
+  if (error) {
+    throw new RepositoryError(error.message);
+  }
+}
+
+export async function resetPassword(
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: "recovery",
+  });
+
+  if (verifyError) {
+    throw new InvalidResetCodeError();
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (updateError) {
+    throw new RepositoryError(updateError.message);
+  }
+
+  await logout();
 }
 
 export async function getUserById(id: string): Promise<User> {
-  return { ...findUser(id) };
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user || data.user.id !== id) {
+    throw new UserNotFoundError();
+  }
+
+  const profile = await findProfile(id);
+
+  if (!profile) {
+    throw new UserNotFoundError();
+  }
+
+  return toUser(profile, data.user.email ?? "");
 }
 
 export async function updateUser(
   id: string,
-  changes: Partial<Pick<User, "name" | "email" | "phone" | "password">>,
+  changes: Partial<Pick<User, "name" | "phone">>,
 ): Promise<User> {
-  const user = findUser(id);
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(changes)
+    .eq("id", id)
+    .select()
+    .single();
 
-  if (changes.email) {
-    const other = findUserByEmail(changes.email);
-
-    if (other && other.id !== id) {
-      throw new Error("An account with this email already exists");
-    }
+  if (error) {
+    throw new RepositoryError(PROFILE_ERRORS.UPDATE_FAILED);
   }
 
-  Object.assign(user, changes);
-  return { ...user };
+  const email = await getSignedInEmail();
+  return toUser(data, email);
 }

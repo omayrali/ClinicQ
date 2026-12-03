@@ -1,7 +1,9 @@
+import { GENERIC_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { register } from "@/data/repositories/user.repo";
 import { registerSchema } from "@/features/auth/schemas/registerSchema";
+import { EmailTakenError } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -24,11 +26,13 @@ export function useRegister() {
 
   const [values, setValues] = useState<Values>(emptyValues);
   const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function setValue(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setFormError("");
   }
 
   async function submit() {
@@ -48,25 +52,34 @@ export function useRegister() {
     }
 
     setLoading(true);
+    setFormError("");
 
     try {
       const { name, email, phone, password } = result.data;
       const user = await register(name, email, phone, password);
-      await createNotification({
-            userId: user.id,
-            type: "general",
-            title: "Welcome to ClinicQ",
-            message: "Browse doctors and book your first appointment.",
-          });
       signIn(user);
+      createNotification({
+        userId: user.id,
+        type: "general",
+        title: "Welcome to ClinicQ",
+        message: "Browse doctors and book your first appointment.",
+      }).catch((notificationError) =>
+        console.warn("Welcome notification failed", notificationError),
+      );
       router.replace("/");
     } catch (error) {
-      setErrors({
-        email: error instanceof Error ? error.message : "Something went wrong",
-      });
+      if (error instanceof EmailTakenError) {
+        setErrors({ email: error.message });
+      } else {
+        setFormError(
+          error instanceof Error
+            ? error.message
+            : GENERIC_ERRORS.SOMETHING_WENT_WRONG,
+        );
+      }
       setLoading(false);
     }
   }
 
-  return { values, setValue, errors, loading, submit };
+  return { values, setValue, errors, formError, loading, submit };
 }

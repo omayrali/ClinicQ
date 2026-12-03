@@ -1,4 +1,4 @@
-import { getUserById } from "@/data/repositories/user.repo";
+import { getUserById, logout } from "@/data/repositories/user.repo";
 import type { User } from "@/models/user.model";
 import * as SecureStore from "expo-secure-store";
 import {
@@ -47,6 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   function signOut() {
     setUser(null);
     SecureStore.deleteItemAsync(STORAGE_KEY).catch(() => {});
+    logout().catch((error) => console.warn("Sign out failed", error));
   }
 
   const value: SessionContextValue = { user, isLoading, signIn, signOut };

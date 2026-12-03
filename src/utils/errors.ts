@@ -21,6 +21,13 @@ export class EmailTakenError extends RepositoryError {
   }
 }
 
+export class InvalidResetCodeError extends RepositoryError {
+  constructor() {
+    super(AUTH_ERRORS.INVALID_RESET_CODE);
+    this.name = "InvalidResetCodeError";
+  }
+}
+
 export class UserNotFoundError extends RepositoryError {
   constructor() {
     super(AUTH_ERRORS.USER_NOT_FOUND);

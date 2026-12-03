@@ -4,6 +4,7 @@ import type { User, UserRole } from "@/models/user.model";
 import {
   EmailTakenError,
   InvalidCredentialsError,
+  InvalidResetCodeError,
   RepositoryError,
   UserNotFoundError,
 } from "@/utils/errors";
@@ -125,6 +126,40 @@ export async function logout(): Promise<void> {
   if (error) {
     throw new RepositoryError(error.message);
   }
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+
+  if (error) {
+    throw new RepositoryError(error.message);
+  }
+}
+
+export async function resetPassword(
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> {
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: "recovery",
+  });
+
+  if (verifyError) {
+    throw new InvalidResetCodeError();
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (updateError) {
+    throw new RepositoryError(updateError.message);
+  }
+
+  await logout();
 }
 
 export async function getUserById(id: string): Promise<User> {

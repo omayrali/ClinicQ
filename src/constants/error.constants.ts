@@ -7,6 +7,7 @@ export const AUTH_ERRORS = {
   EMAIL_TAKEN: "An account with this email already exists",
   USER_NOT_FOUND: "User not found",
   ACCOUNT_CREATION_FAILED: "Could not create your account",
+  INVALID_RESET_CODE: "The code is incorrect or has expired",
 };
 
 export const PROFILE_ERRORS = {

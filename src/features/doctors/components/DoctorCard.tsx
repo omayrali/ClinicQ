@@ -19,7 +19,6 @@ export function DoctorCard({ doctor, onPress }: DoctorCardProps) {
       <DoctorPhoto
         doctor={doctor}
         className="aspect-square w-full rounded-sm"
-        textClassName="text-xxl"
       />
 
       <View className="gap-xs">

@@ -3,7 +3,7 @@ export interface Doctor {
   name: string;
   specialty: string;
   bio: string;
-  photoKey?: number;
+  photoUrl?: string;
   consultationFee: number;
   yearsOfExperience: number;
   clinicId: string;

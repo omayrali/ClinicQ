@@ -36,6 +36,7 @@ export function BookingScreen({
     selectSlot,
     confirm,
     submitting,
+    slotError,
     bookingError,
     booked,
   } = useBooking(doctorId, appointmentId);
@@ -100,7 +101,7 @@ export function BookingScreen({
         <Button
           size="lg"
           className="h-12"
-          disabled={!selectedSlot || submitting}
+          disabled={submitting}
           onPress={confirm}
         >
           <Text className="font-inter-semibold text-lg">
@@ -186,6 +187,10 @@ export function BookingScreen({
             </View>
           </View>
         ))}
+
+        {slotError !== "" && (
+          <Text className="text-md text-danger">{slotError}</Text>
+        )}
 
         {bookingError !== "" && (
           <Text className="text-md text-danger">{bookingError}</Text>

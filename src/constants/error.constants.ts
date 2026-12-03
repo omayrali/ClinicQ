@@ -10,6 +10,40 @@ export const AUTH_ERRORS = {
   INVALID_RESET_CODE: "The code is incorrect or has expired",
 };
 
+export const DOCTOR_ERRORS = {
+  LOAD_FAILED: "Could not load doctors",
+  NOT_FOUND: "Doctor not found",
+  UPDATE_FAILED: "Could not update the doctor profile",
+};
+
+export const CLINIC_ERRORS = {
+  LOAD_FAILED: "Could not load clinics",
+  NOT_FOUND: "Clinic not found",
+};
+
+export const SLOT_ERRORS = {
+  LOAD_FAILED: "Could not load the appointment slot",
+  UPDATE_FAILED: "Could not update the appointment slot",
+  NOT_FOUND: "Slot not found",
+  TAKEN: "This slot is no longer available",
+  NOT_SELECTED: "Please select a time slot",
+};
+
+export const APPOINTMENT_ERRORS = {
+  LOAD_FAILED: "Could not load your appointments",
+  BOOK_FAILED: "Could not book the appointment",
+  UPDATE_FAILED: "Could not update the appointment",
+  NOT_FOUND: "Appointment not found",
+  CANNOT_CANCEL: "Only upcoming appointments can be cancelled",
+  CANNOT_RESCHEDULE: "Only upcoming appointments can be rescheduled",
+};
+
+export const NOTIFICATION_ERRORS = {
+  LOAD_FAILED: "Could not load your notifications",
+  CREATE_FAILED: "Could not create the notification",
+  UPDATE_FAILED: "Could not update the notification",
+};
+
 export const PROFILE_ERRORS = {
   LOAD_FAILED: "Could not load your profile",
   SAVE_FAILED: "Could not save your profile",

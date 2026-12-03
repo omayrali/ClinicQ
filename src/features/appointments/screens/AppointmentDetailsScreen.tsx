@@ -5,6 +5,7 @@ import { Header } from "@/components/ui/Header";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
 import { Text } from "@/components/ui/text";
+import { getDoctorPhotoSource } from "@/utils/doctorPhoto";
 import { View } from "react-native";
 import { DetailRow } from "../components/DetailRow";
 import { useAppointmentDetails } from "../viewmodels/useAppointmentDetails";
@@ -40,7 +41,9 @@ export function AppointmentDetailsScreen() {
       <View className="gap-md py-md">
         <View className="items-center gap-sm">
           <Avatar alt={appointment.doctorName} className="size-20">
-            <AvatarImage source={appointment.doctorPhotoKey} />
+            <AvatarImage
+              source={getDoctorPhotoSource(appointment.doctorPhotoUrl)}
+            />
             <AvatarFallback className="bg-accent">
               <Text className="font-inter-bold text-xxl text-primary">
                 {appointment.doctorName.replace("Dr. ", "")[0].toUpperCase()}

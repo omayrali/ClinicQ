@@ -9,6 +9,8 @@ import { getSlotsByDoctor } from "@/data/repositories/slot.repo";
 import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile";
 import type { Appointment } from "@/models/appointment.model";
 import type { Slot } from "@/models/slot.model";
+import { SLOT_ERRORS } from "@/constants/error.constants";
+import { getErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 
@@ -50,6 +52,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
   const [chosenDate, setChosenDate] = useState("");
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [slotError, setSlotError] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [booked, setBooked] = useState<{
     appointment: Appointment;
@@ -75,15 +78,22 @@ export function useBooking(doctorId: string, appointmentId?: string) {
   function selectDate(date: string) {
     setChosenDate(date);
     setSelectedSlotId("");
+    setSlotError("");
     setBookingError("");
   }
 
   function selectSlot(slotId: string) {
     setSelectedSlotId(slotId);
+    setSlotError("");
     setBookingError("");
   }
 
   function confirm() {
+    if (!selectedSlot) {
+      setSlotError(SLOT_ERRORS.NOT_SELECTED);
+      return;
+    }
+
     Alert.alert(
       "Confirm appointment",
       "Are you sure you want to confirm this appointment?",
@@ -107,7 +117,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     try {
       if (appointmentId) {
         await rescheduleAppointment(appointmentId, selectedSlot.id);
-        await createNotification({
+        createNotification({
           userId: user.id,
           appointmentId,
           type: "reschedule",
@@ -120,16 +130,18 @@ export function useBooking(doctorId: string, appointmentId?: string) {
             " at " +
             selectedSlot.startTime +
             ".",
-        });
+        }).catch((notificationError) =>
+          console.warn("Reschedule notification failed", notificationError),
+        );
         const appointment = await getAppointmentById(appointmentId);
         setBooked({ appointment, slot: selectedSlot });
         setSubmitting(false);
         return;
       }
 
-      const appointment = await bookAppointment(user.id, selectedSlot.id);
+      const appointment = await bookAppointment(selectedSlot.id);
 
-      await createNotification({
+      createNotification({
         userId: user.id,
         appointmentId: appointment.id,
         type: "confirmation",
@@ -142,11 +154,13 @@ export function useBooking(doctorId: string, appointmentId?: string) {
           " at " +
           selectedSlot.startTime +
           " is confirmed.",
-      });
+      }).catch((notificationError) =>
+        console.warn("Booking notification failed", notificationError),
+      );
 
       setBooked({ appointment, slot: selectedSlot });
     } catch (e) {
-      setBookingError(e instanceof Error ? e.message : "Something went wrong");
+      setBookingError(getErrorMessage(e));
       setSelectedSlotId("");
       setReloadCount(reloadCount + 1);
     }
@@ -167,6 +181,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     selectSlot,
     confirm,
     submitting,
+    slotError,
     bookingError,
     booked,
   };

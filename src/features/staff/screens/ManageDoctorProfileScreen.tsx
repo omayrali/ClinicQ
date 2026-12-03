@@ -191,25 +191,19 @@ export default function ManageDoctorProfileScreen() {
 
               <View>
                 <Text className="mb-2 text-sm font-medium text-foreground">
-                  Profile Photo Key (optional)
+                  Profile Photo URL (optional)
                 </Text>
                 <Input
-                  value={
-                    draft.photoKey === undefined
-                      ? ''
-                      : String(draft.photoKey)
-                  }
-                  onChangeText={(value) => {
-                    const parsed = Number(value);
+                  value={draft.photoUrl ?? ''}
+                  onChangeText={(value) =>
                     updateDraft(
-                      'photoKey',
-                      value.trim() === '' || !Number.isInteger(parsed)
-                        ? undefined
-                        : parsed,
-                    );
-                  }}
-                  placeholder="Enter photo key"
-                  keyboardType="number-pad"
+                      'photoUrl',
+                      value.trim() === '' ? undefined : value.trim(),
+                    )
+                  }
+                  placeholder="Enter photo URL"
+                  autoCapitalize="none"
+                  autoCorrect={false}
                 />
               </View>
 

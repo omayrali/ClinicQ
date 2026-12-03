@@ -12,7 +12,7 @@ export interface AppointmentView {
   createdAt: string;
   doctorId: string;
   doctorName: string;
-  doctorPhotoKey?: number;
+  doctorPhotoUrl?: string;
   specialty: string;
   consultationFee: number; 
   clinicName: string;
@@ -36,7 +36,7 @@ export async function getAppointmentView(
     createdAt: appointment.createdAt,
     doctorId: doctor.id,
     doctorName: doctor.name,
-    doctorPhotoKey: doctor.photoKey,
+    doctorPhotoUrl: doctor.photoUrl,
     specialty: doctor.specialty,
     consultationFee: doctor.consultationFee,
     clinicName: clinic.name,

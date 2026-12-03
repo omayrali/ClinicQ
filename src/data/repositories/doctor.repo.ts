@@ -1,39 +1,107 @@
-import { doctors } from "@/data/mock/doctors.mock";
+import { DOCTOR_ERRORS } from "@/constants/error.constants";
+import { supabase } from "@/data/supabase";
 import type { Doctor } from "@/models/doctor.model";
+import { DoctorNotFoundError, RepositoryError } from "@/utils/errors";
 
-function findDoctor(id: string): Doctor {
-  const doctor = doctors.find((d) => d.id === id);
+type DoctorRow = {
+  id: string;
+  clinic_id: string;
+  name: string;
+  specialty: string;
+  bio: string;
+  photo_url: string | null;
+  consultation_fee: number;
+  years_of_experience: number;
+  rating: number | null;
+};
 
-  if (!doctor) {
-    throw new Error("Doctor not found");
-  }
-
-  return doctor;
+function toDoctor(row: DoctorRow): Doctor {
+  return {
+    id: row.id,
+    name: row.name,
+    specialty: row.specialty,
+    bio: row.bio,
+    photoUrl: row.photo_url ?? undefined,
+    consultationFee: Number(row.consultation_fee),
+    yearsOfExperience: row.years_of_experience,
+    clinicId: row.clinic_id,
+    rating: row.rating === null ? undefined : Number(row.rating),
+  };
 }
 
 export async function getDoctors(): Promise<Doctor[]> {
-  return doctors.map((d) => ({ ...d }));
+  const { data, error } = await supabase
+    .from("doctors")
+    .select("*")
+    .order("name");
+
+  if (error) {
+    throw new RepositoryError(DOCTOR_ERRORS.LOAD_FAILED);
+  }
+
+  return data.map(toDoctor);
 }
 
 export async function getDoctorById(id: string): Promise<Doctor> {
-  return { ...findDoctor(id) };
+  const { data, error } = await supabase
+    .from("doctors")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new RepositoryError(DOCTOR_ERRORS.LOAD_FAILED);
+  }
+
+  if (!data) {
+    throw new DoctorNotFoundError();
+  }
+
+  return toDoctor(data);
 }
 
 export async function getDoctorByClinicId(clinicId: string): Promise<Doctor> {
-  const doctor = doctors.find((d) => d.clinicId === clinicId);
+  const { data, error } = await supabase
+    .from("doctors")
+    .select("*")
+    .eq("clinic_id", clinicId)
+    .maybeSingle();
 
-  if (!doctor) {
-    throw new Error("No doctor found for this clinic");
+  if (error) {
+    throw new RepositoryError(DOCTOR_ERRORS.LOAD_FAILED);
   }
 
-  return { ...doctor };
+  if (!data) {
+    throw new DoctorNotFoundError();
+  }
+
+  return toDoctor(data);
 }
 
 export async function updateDoctor(
   id: string,
   changes: Partial<Omit<Doctor, "id" | "clinicId">>,
 ): Promise<Doctor> {
-  const doctor = findDoctor(id);
-  Object.assign(doctor, changes);
-  return { ...doctor };
+  const row = {
+    name: changes.name,
+    specialty: changes.specialty,
+    bio: changes.bio,
+    photo_url: changes.photoUrl,
+    consultation_fee: changes.consultationFee,
+    years_of_experience: changes.yearsOfExperience,
+    rating: changes.rating,
+  };
+
+  const { data, error } = await supabase
+    .from("doctors")
+    .update(row)
+    .eq("id", id)
+    .select()
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new RepositoryError(DOCTOR_ERRORS.UPDATE_FAILED);
+  }
+
+  return toDoctor(data);
 }

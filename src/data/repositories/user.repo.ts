@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@/constants/error.constants";
+import { AUTH_ERRORS, PROFILE_ERRORS } from "@/constants/error.constants";
 import { supabase } from "@/data/supabase";
 import type { User, UserRole } from "@/models/user.model";
 import {
@@ -35,7 +35,7 @@ async function findProfile(id: string): Promise<ProfileRow | null> {
     .maybeSingle();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.PROFILE_LOAD_FAILED);
+    throw new RepositoryError(PROFILE_ERRORS.LOAD_FAILED);
   }
 
   return data;
@@ -53,7 +53,7 @@ async function createProfile(
     .single();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.PROFILE_SAVE_FAILED);
+    throw new RepositoryError(PROFILE_ERRORS.SAVE_FAILED);
   }
 
   return data;
@@ -112,7 +112,7 @@ export async function register(
   }
 
   if (!data.user || !data.session) {
-    throw new RepositoryError(ERROR_MESSAGES.ACCOUNT_CREATION_FAILED);
+    throw new RepositoryError(AUTH_ERRORS.ACCOUNT_CREATION_FAILED);
   }
 
   const profile = await createProfile(data.user.id, name, phone);
@@ -155,7 +155,7 @@ export async function updateUser(
     .single();
 
   if (error) {
-    throw new RepositoryError(ERROR_MESSAGES.PROFILE_UPDATE_FAILED);
+    throw new RepositoryError(PROFILE_ERRORS.UPDATE_FAILED);
   }
 
   const email = await getSignedInEmail();

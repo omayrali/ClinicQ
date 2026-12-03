@@ -1,7 +1,7 @@
-import { ERROR_MESSAGES } from "@/constants/error.constants";
+import { AUTH_ERRORS, GENERIC_ERRORS } from "@/constants/error.constants";
 
 export class RepositoryError extends Error {
-  constructor(message = ERROR_MESSAGES.GENERIC) {
+  constructor(message = GENERIC_ERRORS.SOMETHING_WENT_WRONG) {
     super(message);
     this.name = "RepositoryError";
   }
@@ -9,21 +9,21 @@ export class RepositoryError extends Error {
 
 export class InvalidCredentialsError extends RepositoryError {
   constructor() {
-    super(ERROR_MESSAGES.INVALID_CREDENTIALS);
+    super(AUTH_ERRORS.INVALID_CREDENTIALS);
     this.name = "InvalidCredentialsError";
   }
 }
 
 export class EmailTakenError extends RepositoryError {
   constructor() {
-    super(ERROR_MESSAGES.EMAIL_TAKEN);
+    super(AUTH_ERRORS.EMAIL_TAKEN);
     this.name = "EmailTakenError";
   }
 }
 
 export class UserNotFoundError extends RepositoryError {
   constructor() {
-    super(ERROR_MESSAGES.USER_NOT_FOUND);
+    super(AUTH_ERRORS.USER_NOT_FOUND);
     this.name = "UserNotFoundError";
   }
 }

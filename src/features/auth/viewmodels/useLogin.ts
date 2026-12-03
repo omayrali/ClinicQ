@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@/constants/error.constants";
+import { GENERIC_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { login } from "@/data/repositories/user.repo";
 import { loginSchema } from "@/features/auth/schemas/loginSchema";
@@ -51,7 +51,9 @@ export function useLogin() {
         setPasswordError(error.message);
       } else {
         setFormError(
-          error instanceof Error ? error.message : ERROR_MESSAGES.GENERIC,
+          error instanceof Error
+            ? error.message
+            : GENERIC_ERRORS.SOMETHING_WENT_WRONG,
         );
       }
       setLoading(false);

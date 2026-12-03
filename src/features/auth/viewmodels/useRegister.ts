@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@/constants/error.constants";
+import { GENERIC_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { register } from "@/data/repositories/user.repo";
@@ -72,7 +72,9 @@ export function useRegister() {
         setErrors({ email: error.message });
       } else {
         setFormError(
-          error instanceof Error ? error.message : ERROR_MESSAGES.GENERIC,
+          error instanceof Error
+            ? error.message
+            : GENERIC_ERRORS.SOMETHING_WENT_WRONG,
         );
       }
       setLoading(false);

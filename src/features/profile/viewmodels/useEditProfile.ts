@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@/constants/error.constants";
+import { PROFILE_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { login, updateUser } from "@/data/repositories/user.repo";
@@ -87,7 +87,7 @@ export function useEditProfile() {
       values.email.trim().toLowerCase() !== user.email.toLowerCase() ||
       values.password
     ) {
-      setError(ERROR_MESSAGES.CREDENTIALS_CHANGE_UNAVAILABLE);
+      setError(PROFILE_ERRORS.CREDENTIALS_CHANGE_UNAVAILABLE);
       return;
     }
 

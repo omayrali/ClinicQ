@@ -39,6 +39,8 @@ export const APPOINTMENT_ERRORS = {
 
 export const NOTIFICATION_ERRORS = {
   LOAD_FAILED: "Could not load your notifications",
+  CREATE_FAILED: "Could not create the notification",
+  UPDATE_FAILED: "Could not update the notification",
 };
 
 export const PROFILE_ERRORS = {

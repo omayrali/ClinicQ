@@ -14,6 +14,12 @@ export class RepositoryError extends Error {
   }
 }
 
+export function getErrorMessage(error: unknown): string {
+  return error instanceof RepositoryError
+    ? error.message
+    : GENERIC_ERRORS.SOMETHING_WENT_WRONG;
+}
+
 export class InvalidCredentialsError extends RepositoryError {
   constructor() {
     super(AUTH_ERRORS.INVALID_CREDENTIALS);

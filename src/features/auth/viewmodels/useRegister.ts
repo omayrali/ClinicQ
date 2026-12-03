@@ -1,9 +1,8 @@
-import { GENERIC_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { register } from "@/data/repositories/user.repo";
 import { registerSchema } from "@/features/auth/schemas/registerSchema";
-import { EmailTakenError } from "@/utils/errors";
+import { EmailTakenError, getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -71,11 +70,7 @@ export function useRegister() {
       if (error instanceof EmailTakenError) {
         setErrors({ email: error.message });
       } else {
-        setFormError(
-          error instanceof Error
-            ? error.message
-            : GENERIC_ERRORS.SOMETHING_WENT_WRONG,
-        );
+        setFormError(getErrorMessage(error));
       }
       setLoading(false);
     }

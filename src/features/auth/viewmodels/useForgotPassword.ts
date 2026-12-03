@@ -1,11 +1,10 @@
-import { GENERIC_ERRORS } from "@/constants/error.constants";
 import {
   requestPasswordReset,
   resetPassword,
 } from "@/data/repositories/user.repo";
 import { forgotPasswordSchema } from "@/features/auth/schemas/forgotPasswordSchema";
 import { resetPasswordSchema } from "@/features/auth/schemas/resetPasswordSchema";
-import { InvalidResetCodeError } from "@/utils/errors";
+import { getErrorMessage, InvalidResetCodeError } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -22,12 +21,6 @@ const emptyValues: Values = {
   password: "",
   confirmPassword: "",
 };
-
-function getMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : GENERIC_ERRORS.SOMETHING_WENT_WRONG;
-}
 
 export function useForgotPassword() {
   const router = useRouter();
@@ -64,7 +57,7 @@ export function useForgotPassword() {
       }
       setStep("reset");
     } catch (error) {
-      setFormError(getMessage(error));
+      setFormError(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
@@ -97,7 +90,7 @@ export function useForgotPassword() {
       if (error instanceof InvalidResetCodeError) {
         setErrors({ code: error.message });
       } else {
-        setFormError(getMessage(error));
+        setFormError(getErrorMessage(error));
       }
     } finally {
       setLoading(false);

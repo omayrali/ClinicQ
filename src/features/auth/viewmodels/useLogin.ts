@@ -1,8 +1,7 @@
-import { GENERIC_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { login } from "@/data/repositories/user.repo";
 import { loginSchema } from "@/features/auth/schemas/loginSchema";
-import { InvalidCredentialsError } from "@/utils/errors";
+import { getErrorMessage, InvalidCredentialsError } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -50,11 +49,7 @@ export function useLogin() {
       if (error instanceof InvalidCredentialsError) {
         setPasswordError(error.message);
       } else {
-        setFormError(
-          error instanceof Error
-            ? error.message
-            : GENERIC_ERRORS.SOMETHING_WENT_WRONG,
-        );
+        setFormError(getErrorMessage(error));
       }
       setLoading(false);
     }

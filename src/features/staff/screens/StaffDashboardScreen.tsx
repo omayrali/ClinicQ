@@ -17,6 +17,7 @@ import { ScreenState } from '@/components/ui/ScreenState';
 import { Text } from '@/components/ui/text';
 
 import { colors } from '@/theme/tokens';
+import { getDoctorPhotoSource } from '@/utils/doctorPhoto';
 import { useStaffDashboardViewModel } from '@/features/staff/viewmodels/useStaffDashboardViewModel';
 
 
@@ -92,9 +93,9 @@ export default function StaffDashboardScreen() {
                 <CardContent className="gap-4">
                   <View className="flex-row items-center gap-md">
                     <Avatar alt={doctor.name} className="size-16">
-                      {doctor.photoKey ? (
-                        <AvatarImage source={doctor.photoKey} />
-                      ) : null}
+                      <AvatarImage
+                        source={getDoctorPhotoSource(doctor.photoUrl)}
+                      />
                       <AvatarFallback className="bg-primary">
                         <Text className="font-inter-bold text-xl text-primary-foreground">
                           {doctor.name.replace('Dr. ', '')[0]}

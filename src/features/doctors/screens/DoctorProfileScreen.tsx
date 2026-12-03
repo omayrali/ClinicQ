@@ -70,7 +70,6 @@ export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
           <DoctorPhoto
             doctor={doctor}
             className="aspect-square w-full rounded-sm"
-            textClassName="text-xxl"
           />
         </View>
 

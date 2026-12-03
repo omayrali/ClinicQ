@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/Card";
 import { Text } from "@/components/ui/text";
 import { colors } from "@/theme/tokens";
+import { getDoctorPhotoSource } from "@/utils/doctorPhoto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 import type { AppointmentView } from "../viewmodels/appointmentView";
@@ -42,7 +43,9 @@ export function AppointmentCard({
 
       <CardContent className="flex-row gap-md">
         <Avatar alt={appointmentView.doctorName} className="size-16 rounded-md">
-          <AvatarImage source={appointmentView.doctorPhotoKey} />
+          <AvatarImage
+            source={getDoctorPhotoSource(appointmentView.doctorPhotoUrl)}
+          />
           <AvatarFallback className="rounded-md bg-accent">
             <Text className="font-inter-bold text-xl text-primary">
               {appointmentView.doctorName.replace("Dr. ", "")[0].toUpperCase()}

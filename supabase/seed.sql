@@ -43,56 +43,51 @@ insert into doctor_schedules (doctor_id, slot_minutes, working_days) values
   ('20000000-0000-0000-0000-000000000006', 30, '[{"dayOfWeek": 2, "startTime": "09:00", "endTime": "11:00"}]')
 on conflict (doctor_id) do nothing;
 
-create temp table seed_users (
-  id uuid,
-  email text,
-  name text,
-  phone text,
-  role text,
-  clinic_id uuid
-);
+do $$
+declare
+  u record;
+begin
+  for u in
+    select * from (values
+      ('30000000-0000-0000-0000-000000000001', 'p1@c.com', 'Omar Khaled', '01012345678', 'patient', null),
+      ('30000000-0000-0000-0000-000000000002', 'p2@c.com', 'Nour Ibrahim', '01123456789', 'patient', null),
+      ('30000000-0000-0000-0000-000000000003', 'p3@c.com', 'Hana Tarek', '01234567890', 'patient', null),
+      ('30000000-0000-0000-0000-000000000004', 'p4@c.com', 'Omayr Ali', '01234567890', 'patient', null),
+      ('40000000-0000-0000-0000-000000000001', 's1@c.com', 'Mariam Fathy', '0225001001', 'staff', '10000000-0000-0000-0000-000000000001'),
+      ('40000000-0000-0000-0000-000000000002', 's2@c.com', 'Ali Mahmoud', '0225001002', 'staff', '10000000-0000-0000-0000-000000000002'),
+      ('40000000-0000-0000-0000-000000000003', 's3@c.com', 'Dina Samir', '0225001003', 'staff', '10000000-0000-0000-0000-000000000003'),
+      ('40000000-0000-0000-0000-000000000004', 's4@c.com', 'Hassan Reda', '0225001004', 'staff', '10000000-0000-0000-0000-000000000004'),
+      ('40000000-0000-0000-0000-000000000005', 's5@c.com', 'Rana Ashraf', '0225001005', 'staff', '10000000-0000-0000-0000-000000000005'),
+      ('40000000-0000-0000-0000-000000000006', 's6@c.com', 'Tamer Wael', '0225001006', 'staff', '10000000-0000-0000-0000-000000000006')
+    ) as v(id, email, name, phone, role, clinic_id)
+  loop
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      confirmation_token, recovery_token, email_change_token_new, email_change,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+    ) values (
+      '00000000-0000-0000-0000-000000000000', u.id::uuid, 'authenticated', 'authenticated', u.email,
+      extensions.crypt('12345678', extensions.gen_salt('bf')), now(),
+      '', '', '', '',
+      '{"provider": "email", "providers": ["email"]}',
+      jsonb_build_object('name', u.name, 'phone', u.phone),
+      now(), now()
+    )
+    on conflict (id) do nothing;
 
-insert into seed_users (id, email, name, phone, role, clinic_id) values
-  ('30000000-0000-0000-0000-000000000001', 'p1@c.com', 'Omar Khaled', '01012345678', 'patient', null),
-  ('30000000-0000-0000-0000-000000000002', 'p2@c.com', 'Nour Ibrahim', '01123456789', 'patient', null),
-  ('30000000-0000-0000-0000-000000000003', 'p3@c.com', 'Hana Tarek', '01234567890', 'patient', null),
-  ('30000000-0000-0000-0000-000000000004', 'p4@c.com', 'Omayr Ali', '01234567890', 'patient', null),
-  ('40000000-0000-0000-0000-000000000001', 's1@c.com', 'Mariam Fathy', '0225001001', 'staff', '10000000-0000-0000-0000-000000000001'),
-  ('40000000-0000-0000-0000-000000000002', 's2@c.com', 'Ali Mahmoud', '0225001002', 'staff', '10000000-0000-0000-0000-000000000002'),
-  ('40000000-0000-0000-0000-000000000003', 's3@c.com', 'Dina Samir', '0225001003', 'staff', '10000000-0000-0000-0000-000000000003'),
-  ('40000000-0000-0000-0000-000000000004', 's4@c.com', 'Hassan Reda', '0225001004', 'staff', '10000000-0000-0000-0000-000000000004'),
-  ('40000000-0000-0000-0000-000000000005', 's5@c.com', 'Rana Ashraf', '0225001005', 'staff', '10000000-0000-0000-0000-000000000005'),
-  ('40000000-0000-0000-0000-000000000006', 's6@c.com', 'Tamer Wael', '0225001006', 'staff', '10000000-0000-0000-0000-000000000006');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (
+      gen_random_uuid(), u.id::uuid, u.id,
+      jsonb_build_object('sub', u.id, 'email', u.email),
+      'email', now(), now(), now()
+    )
+    on conflict do nothing;
 
-insert into auth.users (
-  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-  confirmation_token, recovery_token, email_change_token_new, email_change,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
-)
-select
-  '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', email,
-  extensions.crypt('12345678', extensions.gen_salt('bf')), now(),
-  '', '', '', '',
-  '{"provider": "email", "providers": ["email"]}',
-  jsonb_build_object('name', name, 'phone', phone),
-  now(), now()
-from seed_users
-on conflict (id) do nothing;
-
-insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
-select
-  gen_random_uuid(), id, id::text,
-  jsonb_build_object('sub', id::text, 'email', email),
-  'email', now(), now(), now()
-from seed_users
-on conflict do nothing;
-
-insert into profiles (id, name, phone, role, clinic_id)
-select id, name, phone, role, clinic_id
-from seed_users
-on conflict (id) do nothing;
-
-drop table seed_users;
+    insert into profiles (id, name, phone, role, clinic_id)
+    values (u.id::uuid, u.name, u.phone, u.role, u.clinic_id::uuid)
+    on conflict (id) do nothing;
+  end loop;
+end $$;
 
 insert into slots (doctor_id, date, start_time, end_time, status)
 select

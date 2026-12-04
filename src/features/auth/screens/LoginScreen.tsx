@@ -19,6 +19,7 @@ export function LoginScreen() {
     formError,
     loading,
     submit,
+    submitGoogle,
   } = useLogin();
 
   return (
@@ -57,6 +58,18 @@ export function LoginScreen() {
         <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
           <Text className="font-inter-semibold text-lg">
             {loading ? "Logging in..." : "Login"}
+          </Text>
+        </Button>
+
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-12"
+          disabled={loading}
+          onPress={submitGoogle}
+        >
+          <Text className="font-inter-semibold text-lg">
+            Continue with Google
           </Text>
         </Button>
 

@@ -4,6 +4,7 @@ import {
   CLINIC_ERRORS,
   DOCTOR_ERRORS,
   GENERIC_ERRORS,
+  LOCATION_ERRORS,
   SLOT_ERRORS,
 } from "@/constants/error.constants";
 
@@ -73,6 +74,13 @@ export class AppointmentNotFoundError extends RepositoryError {
   constructor() {
     super(APPOINTMENT_ERRORS.NOT_FOUND);
     this.name = "AppointmentNotFoundError";
+  }
+}
+
+export class LocationUnavailableError extends RepositoryError {
+  constructor() {
+    super(LOCATION_ERRORS.UNAVAILABLE);
+    this.name = "LocationUnavailableError";
   }
 }
 

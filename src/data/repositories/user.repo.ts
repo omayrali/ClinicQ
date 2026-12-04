@@ -1,4 +1,8 @@
 import { AUTH_ERRORS, PROFILE_ERRORS } from "@/constants/error.constants";
+import {
+  clearGoogleToken,
+  saveGoogleToken,
+} from "@/data/repositories/googleCalendar.repo";
 import { supabase } from "@/data/supabase";
 import type { User, UserRole } from "@/models/user.model";
 import {
@@ -148,6 +152,7 @@ export async function loginWithGoogle(): Promise<User | null> {
       redirectTo,
       skipBrowserRedirect: true,
       queryParams: { prompt: "select_account" },
+      scopes: "https://www.googleapis.com/auth/calendar.events",
     },
   });
 
@@ -176,6 +181,13 @@ export async function loginWithGoogle(): Promise<User | null> {
 
   if (sessionError || !sessionData.user) {
     throw new RepositoryError(AUTH_ERRORS.GOOGLE_LOGIN_FAILED);
+  }
+
+  const providerToken = getFragmentValue(result.url, "provider_token");
+  const expiresIn = getFragmentValue(result.url, "expires_in");
+
+  if (providerToken) {
+    saveGoogleToken(providerToken, Number(expiresIn ?? 3600));
   }
 
   const { id, email, user_metadata } = sessionData.user;
@@ -217,6 +229,8 @@ export async function register(
 
 export async function logout(): Promise<void> {
   const { error } = await supabase.auth.signOut();
+
+  clearGoogleToken();
 
   if (error) {
     throw new RepositoryError(error.message);

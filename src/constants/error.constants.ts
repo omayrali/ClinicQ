@@ -53,6 +53,4 @@ export const PROFILE_ERRORS = {
   LOAD_FAILED: "Could not load your profile",
   SAVE_FAILED: "Could not save your profile",
   UPDATE_FAILED: "Could not update your profile",
-  CREDENTIALS_CHANGE_UNAVAILABLE:
-    "Changing your email or password is not available yet",
 };

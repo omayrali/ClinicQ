@@ -1,9 +1,14 @@
-import { PROFILE_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
-import { login, updateUser } from "@/data/repositories/user.repo";
+import {
+  hasPassword,
+  login,
+  updateLogin,
+  updateUser,
+} from "@/data/repositories/user.repo";
+import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { z } from "zod";
 
@@ -24,6 +29,14 @@ export function useEditProfile() {
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    hasPassword()
+      .then((has) => {
+        if (!has) setVerified(true);
+      })
+      .catch(() => {});
+  }, []);
 
   const hasChanges =
     values.name.trim().toLowerCase() !== user?.name?.trim().toLowerCase() ||
@@ -83,32 +96,42 @@ export function useEditProfile() {
       setError("Passwords do not match");
       return;
     }
-    if (
-      values.email.trim().toLowerCase() !== user.email.toLowerCase() ||
-      values.password
-    ) {
-      setError(PROFILE_ERRORS.CREDENTIALS_CHANGE_UNAVAILABLE);
-      return;
-    }
 
     setSaving(true);
 
     try {
+      const emailChanged =
+        values.email.trim().toLowerCase() !== user.email.toLowerCase();
+
+      let emailPending = false;
+
+      if (emailChanged || values.password) {
+        emailPending = await updateLogin({
+          ...(emailChanged ? { email: values.email.trim() } : {}),
+          ...(values.password ? { password: values.password } : {}),
+        });
+      }
+
       const updated = await updateUser(user.id, {
         name: values.name.trim(),
         phone: values.phone.trim(),
       });
       signIn(updated);
-      await createNotification({
+      createNotification({
         userId: user.id,
         type: "general",
         title: "Profile updated",
         message: "Your profile details have changed.",
-      });
-      Alert.alert("Profile updated", "Your changes have been saved.");
+      }).catch((e) => console.warn("Profile notification failed", e));
+      Alert.alert(
+        "Profile updated",
+        emailPending
+          ? "We sent a link to your new email. Your email will change after you open it."
+          : "Your changes have been saved.",
+      );
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(getErrorMessage(e));
       setSaving(false);
     }
   }

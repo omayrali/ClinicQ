@@ -18,7 +18,7 @@ export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
   const { doctor, clinic, error, openDirections } =
     useDoctorProfile(doctorId);
 
-  const header = <Header title="Doctor Profile" />;
+  const header = <Header title="Doctor Profile" showBack />;
 
   if (!doctor || !clinic) {
     return (

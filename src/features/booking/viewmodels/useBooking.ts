@@ -10,6 +10,11 @@ import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile
 import type { Appointment } from "@/models/appointment.model";
 import type { Slot } from "@/models/slot.model";
 import { SLOT_ERRORS } from "@/constants/error.constants";
+import {
+  cancelReminder,
+  scheduleReminder,
+  showNow,
+} from "@/services/localNotification.service";
 import { getErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
@@ -117,22 +122,40 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     try {
       if (appointmentId) {
         await rescheduleAppointment(appointmentId, selectedSlot.id);
+        const title = "Appointment rescheduled";
+        const message =
+          "Your appointment with " +
+          doctor.name +
+          " has been moved to " +
+          new Date(selectedSlot.date).toLocaleDateString() +
+          " at " +
+          selectedSlot.startTime +
+          ".";
+
         createNotification({
           userId: user.id,
           appointmentId,
           type: "reschedule",
-          title: "Appointment rescheduled",
-          message:
-            "Your appointment with " +
-            doctor.name +
-            " has been moved to " +
-            new Date(selectedSlot.date).toLocaleDateString() +
-            " at " +
-            selectedSlot.startTime +
-            ".",
+          title,
+          message,
         }).catch((notificationError) =>
           console.warn("Reschedule notification failed", notificationError),
         );
+
+        showNow(title, message)
+          .then(() => cancelReminder(appointmentId))
+          .then(() =>
+            scheduleReminder(
+              appointmentId,
+              selectedSlot.date,
+              selectedSlot.startTime,
+              doctor.name,
+            ),
+          )
+          .catch((deviceError) =>
+            console.warn("Device notification failed", deviceError),
+          );
+
         const appointment = await getAppointmentById(appointmentId);
         setBooked({ appointment, slot: selectedSlot });
         setSubmitting(false);
@@ -141,22 +164,38 @@ export function useBooking(doctorId: string, appointmentId?: string) {
 
       const appointment = await bookAppointment(selectedSlot.id);
 
+      const title = "Appointment confirmed";
+      const message =
+        "Your appointment with " +
+        doctor.name +
+        " on " +
+        new Date(selectedSlot.date).toLocaleDateString() +
+        " at " +
+        selectedSlot.startTime +
+        " is confirmed.";
+
       createNotification({
         userId: user.id,
         appointmentId: appointment.id,
         type: "confirmation",
-        title: "Appointment confirmed",
-        message:
-          "Your appointment with " +
-          doctor.name +
-          " on " +
-          new Date(selectedSlot.date).toLocaleDateString() +
-          " at " +
-          selectedSlot.startTime +
-          " is confirmed.",
+        title,
+        message,
       }).catch((notificationError) =>
         console.warn("Booking notification failed", notificationError),
       );
+
+      showNow(title, message)
+        .then(() =>
+          scheduleReminder(
+            appointment.id,
+            selectedSlot.date,
+            selectedSlot.startTime,
+            doctor.name,
+          ),
+        )
+        .catch((deviceError) =>
+          console.warn("Device notification failed", deviceError),
+        );
 
       setBooked({ appointment, slot: selectedSlot });
     } catch (e) {

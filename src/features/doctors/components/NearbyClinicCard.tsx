@@ -1,9 +1,10 @@
 import { Text } from "@/components/ui/text";
-import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
+import { CLINIC_IMAGE } from "@/constants/image.constants";
 import type { Doctor } from "@/models/doctor.model";
 import { colors } from "@/theme/tokens";
 import { formatDistance } from "@/utils/distance";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Image } from "expo-image";
 import { Pressable, View } from "react-native";
 
 type NearbyClinicCardProps = {
@@ -24,10 +25,13 @@ export function NearbyClinicCard({
       onPress={onPress}
       className="w-40 gap-md rounded-sm border border-border bg-surface p-md"
     >
-      <DoctorPhoto
-        doctor={doctor}
-        className="aspect-square w-full rounded-sm"
-      />
+      <View className="aspect-square w-full overflow-hidden rounded-sm bg-secondary">
+        <Image
+          source={CLINIC_IMAGE}
+          style={{ width: "100%", height: "100%" }}
+          contentFit="cover"
+        />
+      </View>
 
       <View className="gap-xs">
         <Text numberOfLines={1} className="font-inter-semibold text-md">

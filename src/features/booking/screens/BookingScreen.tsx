@@ -52,7 +52,7 @@ export function BookingScreen({
 
   if (!doctor || !clinic || loading) {
     return (
-      <Screen header={<Header title={title} />}>
+      <Screen header={<Header title={title} showBack />}>
         {error ? (
           <ScreenState
             type="error"
@@ -72,6 +72,7 @@ export function BookingScreen({
         header={
           <Header
             title={appointmentId ? "Reschedule Confirmed" : "Booking Confirmed"}
+            showBack
           />
         }
       >
@@ -94,7 +95,7 @@ export function BookingScreen({
 
   if (dates.length === 0) {
     return (
-      <Screen header={<Header title={title} />}>
+      <Screen header={<Header title={title} showBack />}>
         <ScreenState
           type="empty"
           icon="calendar-outline"
@@ -114,7 +115,7 @@ export function BookingScreen({
   return (
     <Screen
       scroll
-      header={<Header title={title} />}
+      header={<Header title={title} showBack />}
       footer={
         <Button
           size="lg"

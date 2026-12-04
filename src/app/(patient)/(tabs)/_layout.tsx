@@ -21,11 +21,11 @@ export default function PatientTabs() {
         name="home"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ size, focused }) => (
             <Ionicons
               name={focused ? "home" : "home-outline"}
               size={size}
-              color={color}
+              color={focused ? colors.primary : colors.muted}
             />
           ),
         }}
@@ -34,11 +34,11 @@ export default function PatientTabs() {
         name="search"
         options={{
           title: "Search",
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ size, focused }) => (
             <Ionicons
               name={focused ? "search" : "search-outline"}
               size={size}
-              color={color}
+              color={focused ? colors.primary : colors.muted}
             />
           ),
         }}
@@ -47,11 +47,11 @@ export default function PatientTabs() {
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, size, focused }) => (
+          tabBarIcon: ({ size, focused }) => (
             <Ionicons
               name={focused ? "person" : "person-outline"}
               size={size}
-              color={color}
+              color={focused ? colors.primary : colors.muted}
             />
           ),
         }}

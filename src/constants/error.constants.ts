@@ -8,6 +8,7 @@ export const AUTH_ERRORS = {
   USER_NOT_FOUND: "User not found",
   ACCOUNT_CREATION_FAILED: "Could not create your account",
   INVALID_RESET_CODE: "The code is incorrect or has expired",
+  GOOGLE_LOGIN_FAILED: "Could not sign in with Google",
 };
 
 export const DOCTOR_ERRORS = {

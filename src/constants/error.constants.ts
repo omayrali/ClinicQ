@@ -54,3 +54,8 @@ export const PROFILE_ERRORS = {
   SAVE_FAILED: "Could not save your profile",
   UPDATE_FAILED: "Could not update your profile",
 };
+
+export const CALENDAR_ERRORS = {
+  SIGN_IN_REQUIRED: "Sign in with Google to add this to your calendar",
+  ADD_FAILED: "Could not add the appointment to your calendar",
+};

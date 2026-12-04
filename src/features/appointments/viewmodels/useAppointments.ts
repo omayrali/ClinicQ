@@ -1,6 +1,7 @@
 import { useSession } from "@/context/SessionContext";
 import { getAppointmentsByPatient } from "@/data/repositories/appointment.repo";
 import type { AppointmentStatus } from "@/models/appointment.model";
+import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { getAppointmentView, type AppointmentView } from "./appointmentView";
@@ -30,7 +31,7 @@ export function useAppointments() {
         setAppointments(data);
         setError("");
       })
-      .catch(() => setError("Could not load appointments. Please try again."))
+      .catch((e) => setError(getErrorMessage(e)))
       .finally(() => setIsLoading(false));
   }, [user, reloadCount]);
 

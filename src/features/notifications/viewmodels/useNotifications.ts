@@ -4,6 +4,7 @@ import {
   markAsRead as markNotificationAsRead,
 } from "@/data/repositories/notification.repo";
 import type { Notification } from "@/models/notification.model";
+import { getErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 
 export function useNotifications() {
@@ -22,7 +23,7 @@ export function useNotifications() {
         setNotifications(data);
         setError("");
       })
-      .catch(() => setError("Could not load notifications. Please try again."))
+      .catch((e) => setError(getErrorMessage(e)))
       .finally(() => setIsLoading(false));
   }, [user, reloadCount]);
 

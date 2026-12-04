@@ -2,8 +2,8 @@ import { useSession } from "@/context/SessionContext";
 import { getAppointmentsByPatient } from "@/data/repositories/appointment.repo";
 import type { AppointmentStatus } from "@/models/appointment.model";
 import { getErrorMessage } from "@/utils/errors";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { getAppointmentView, type AppointmentView } from "./appointmentView";
 
 async function getAppointmentViews(
@@ -23,17 +23,19 @@ export function useAppointments() {
   const [reloadCount, setReloadCount] = useState(0);
   const [filter, setFilter] = useState<AppointmentStatus | "all">("all");
 
-  useEffect(() => {
-    if (!user) return;
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
 
-    getAppointmentViews(user.id)
-      .then((data) => {
-        setAppointments(data);
-        setError("");
-      })
-      .catch((e) => setError(getErrorMessage(e)))
-      .finally(() => setIsLoading(false));
-  }, [user, reloadCount]);
+      getAppointmentViews(user.id)
+        .then((data) => {
+          setAppointments(data);
+          setError("");
+        })
+        .catch((e) => setError(getErrorMessage(e)))
+        .finally(() => setIsLoading(false));
+    }, [user, reloadCount]),
+  );
 
   function reload() {
     setIsLoading(true);

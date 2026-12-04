@@ -6,8 +6,8 @@ import {
 import { createNotification } from "@/data/repositories/notification.repo";
 import { cancelReminder, showNow } from "@/services/localNotification.service";
 import { getErrorMessage } from "@/utils/errors";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import { getAppointmentView, type AppointmentView } from "./appointmentView";
 
@@ -21,16 +21,18 @@ export function useAppointmentDetails() {
   const [error, setError] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    getAppointmentById(appointmentId)
-      .then(getAppointmentView)
-      .then((data) => {
-        setAppointment(data);
-        setError("");
-      })
-      .catch((e) => setError(getErrorMessage(e)))
-      .finally(() => setIsLoading(false));
-  }, [appointmentId, reloadCount]);
+  useFocusEffect(
+    useCallback(() => {
+      getAppointmentById(appointmentId)
+        .then(getAppointmentView)
+        .then((data) => {
+          setAppointment(data);
+          setError("");
+        })
+        .catch((e) => setError(getErrorMessage(e)))
+        .finally(() => setIsLoading(false));
+    }, [appointmentId, reloadCount]),
+  );
 
   function reload() {
     setIsLoading(true);

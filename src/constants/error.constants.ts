@@ -39,6 +39,10 @@ export const APPOINTMENT_ERRORS = {
   CANNOT_RESCHEDULE: "Only upcoming appointments can be rescheduled",
 };
 
+export const LOCATION_ERRORS = {
+  UNAVAILABLE: "Could not get your location. Check that location services are on.",
+};
+
 export const NOTIFICATION_ERRORS = {
   LOAD_FAILED: "Could not load your notifications",
   CREATE_FAILED: "Could not create the notification",

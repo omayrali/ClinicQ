@@ -4,13 +4,13 @@ where id::text like '30000000-%' or id::text like '40000000-%';
 delete from clinics
 where id::text like '10000000-%';
 
-insert into clinics (id, name, address, phone) values
-  ('10000000-0000-0000-0000-000000000001', 'Ahmed Hassan Clinic', '12 Road 9, Maadi, Cairo', '02 2358 1234'),
-  ('10000000-0000-0000-0000-000000000002', 'Sara Mahmoud Clinic', '8 Brazil St, Zamalek, Cairo', '02 2735 4410'),
-  ('10000000-0000-0000-0000-000000000003', 'Youssef Adel Clinic', '21 Gameat El Dewal St, Al Mohandessin, Giza', '02 3761 2290'),
-  ('10000000-0000-0000-0000-000000000004', 'Khaled Samir Clinic', '5 Baghdad St, Heliopolis, Cairo', '02 2418 7765'),
-  ('10000000-0000-0000-0000-000000000005', 'Mona Khalil Clinic', '40 Abbas El Akkad St, Nasr City, Cairo', '02 2271 9038'),
-  ('10000000-0000-0000-0000-000000000006', 'Rania Fouad Clinic', 'Mall of Mostakbal, El Mostakbal City, Cairo', '02 2650 3317')
+insert into clinics (id, name, address, phone, location) values
+  ('10000000-0000-0000-0000-000000000001', 'Ahmed Hassan Clinic', '12 Road 9, Maadi, Cairo', '02 2358 1234', extensions.st_setsrid(extensions.st_makepoint(31.2569, 29.9602), 4326)::extensions.geography),
+  ('10000000-0000-0000-0000-000000000002', 'Sara Mahmoud Clinic', '8 Brazil St, Zamalek, Cairo', '02 2735 4410', extensions.st_setsrid(extensions.st_makepoint(31.2197, 30.0626), 4326)::extensions.geography),
+  ('10000000-0000-0000-0000-000000000003', 'Youssef Adel Clinic', '21 Gameat El Dewal St, Al Mohandessin, Giza', '02 3761 2290', extensions.st_setsrid(extensions.st_makepoint(31.2, 30.0561), 4326)::extensions.geography),
+  ('10000000-0000-0000-0000-000000000004', 'Khaled Samir Clinic', '5 Baghdad St, Heliopolis, Cairo', '02 2418 7765', extensions.st_setsrid(extensions.st_makepoint(31.326, 30.09), 4326)::extensions.geography),
+  ('10000000-0000-0000-0000-000000000005', 'Mona Khalil Clinic', '40 Abbas El Akkad St, Nasr City, Cairo', '02 2271 9038', extensions.st_setsrid(extensions.st_makepoint(31.3446, 30.0561), 4326)::extensions.geography),
+  ('10000000-0000-0000-0000-000000000006', 'Rania Fouad Clinic', 'Mall of Mostakbal, El Mostakbal City, Cairo', '02 2650 3317', extensions.st_setsrid(extensions.st_makepoint(31.6, 30.05), 4326)::extensions.geography)
 on conflict (id) do nothing;
 
 insert into doctors (id, clinic_id, name, specialty, bio, consultation_fee, years_of_experience, rating) values

@@ -4,6 +4,7 @@ import { loginSchema } from "@/features/auth/schemas/loginSchema";
 import { getErrorMessage, InvalidCredentialsError } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { toast } from "sonner-native";
 import { z } from "zod";
 
 export function useLogin() {
@@ -14,19 +15,16 @@ export function useLogin() {
   const [password, setPasswordValue] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function setEmail(value: string) {
     setEmailValue(value);
     setEmailError("");
-    setFormError("");
   }
 
   function setPassword(value: string) {
     setPasswordValue(value);
     setPasswordError("");
-    setFormError("");
   }
 
   async function submit() {
@@ -49,7 +47,7 @@ export function useLogin() {
       if (error instanceof InvalidCredentialsError) {
         setPasswordError(error.message);
       } else {
-        setFormError(getErrorMessage(error));
+        toast.error(getErrorMessage(error));
       }
       setLoading(false);
     }
@@ -57,7 +55,6 @@ export function useLogin() {
 
   async function submitGoogle() {
     setLoading(true);
-    setFormError("");
 
     try {
       const user = await loginWithGoogle();
@@ -70,7 +67,7 @@ export function useLogin() {
       signIn(user);
       router.replace("/");
     } catch (error) {
-      setFormError(getErrorMessage(error));
+      toast.error(getErrorMessage(error));
       setLoading(false);
     }
   }
@@ -82,7 +79,6 @@ export function useLogin() {
     setPassword,
     emailError,
     passwordError,
-    formError,
     loading,
     submit,
     submitGoogle,

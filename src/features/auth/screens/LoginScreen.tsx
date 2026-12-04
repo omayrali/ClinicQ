@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/text";
+import { AuthButton } from "@/features/auth/components/AuthButton";
 import { AuthField } from "@/features/auth/components/AuthField";
-import { AuthTabs } from "@/features/auth/components/AuthTabs";
+import { AuthHeader } from "@/features/auth/components/AuthHeader";
+import { GoogleButton } from "@/features/auth/components/GoogleButton";
 import { useLogin } from "@/features/auth/viewmodels/useLogin";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
@@ -16,7 +18,6 @@ export function LoginScreen() {
     setPassword,
     emailError,
     passwordError,
-    formError,
     loading,
     submit,
     submitGoogle,
@@ -24,8 +25,11 @@ export function LoginScreen() {
 
   return (
     <Screen scroll>
-      <View className="gap-lg pt-lg">
-        <AuthTabs active="signin" />
+      <View className="gap-lg pt-xl">
+        <AuthHeader
+          title="Welcome back"
+          subtitle="Sign in to manage your appointments"
+        />
 
         <View className="gap-md">
           <AuthField
@@ -51,31 +55,20 @@ export function LoginScreen() {
           />
         </View>
 
-        {formError !== "" && (
-          <Text className="text-md text-danger">{formError}</Text>
-        )}
+        <AuthButton label="Login" loading={loading} onPress={submit} />
 
-        <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
-          <Text className="font-inter-semibold text-lg">
-            {loading ? "Logging in..." : "Login"}
-          </Text>
-        </Button>
-
-        <Button
-          variant="outline"
-          size="lg"
-          className="h-12"
-          disabled={loading}
-          onPress={submitGoogle}
-        >
-          <Text className="font-inter-semibold text-lg">
-            Continue with Google
-          </Text>
-        </Button>
+        <GoogleButton loading={loading} onPress={submitGoogle} />
 
         <Button variant="link" onPress={() => router.push("/forgot-password")}>
           <Text>Forgot password?</Text>
         </Button>
+
+        <View className="flex-row items-center justify-center">
+          <Text className="text-md text-subtext">Don't have an account?</Text>
+          <Button variant="link" onPress={() => router.replace("/register")}>
+            <Text>Sign up</Text>
+          </Button>
+        </View>
       </View>
     </Screen>
   );

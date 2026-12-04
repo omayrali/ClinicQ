@@ -20,30 +20,33 @@ export function useAppointments() {
   const [appointments, setAppointments] = useState<AppointmentView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadCount, setReloadCount] = useState(0);
   const [filter, setFilter] = useState<AppointmentStatus | "all">("all");
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) return;
+  const load = useCallback(() => {
+    if (!user) return;
 
-      getAppointmentViews(user.id)
-        .then((data) => {
-          setAppointments(data);
-          setError("");
-        })
-        .catch((e) => setError(getErrorMessage(e)))
-        .finally(() => setIsLoading(false));
-    }, [user, reloadCount]),
-  );
+    getAppointmentViews(user.id)
+      .then((data) => {
+        setAppointments(data);
+        setError("");
+      })
+      .catch((e) => setError(getErrorMessage(e)))
+      .finally(() => setIsLoading(false));
+  }, [user]);
+
+  useFocusEffect(load);
 
   function reload() {
     setIsLoading(true);
-    setReloadCount((count) => count + 1);
+    load();
   }
 
   function openAppointment(id: string) {
     router.push(`/appointments/${id}`);
+  }
+
+  function findDoctor() {
+    router.push("/search");
   }
 
   const statusOrder = { upcoming: 0, completed: 1, cancelled: 2 };
@@ -59,5 +62,6 @@ export function useAppointments() {
     error,
     reload,
     openAppointment,
+    findDoctor,
   };
 }

@@ -16,6 +16,7 @@ export function UserAppointmentsScreen() {
     error,
     reload,
     openAppointment,
+    findDoctor,
   } = useAppointments();
 
   function renderContent() {
@@ -40,6 +41,8 @@ export function UserAppointmentsScreen() {
           icon="calendar-outline"
           title="No appointments yet"
           message="Appointments you book will show up here."
+          actionLabel="Find a doctor"
+          onAction={findDoctor}
         />
       );
     }

@@ -1,13 +1,23 @@
+import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/Header";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
+import { colors } from "@/theme/tokens";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { NotificationItem } from "../components/NotificationItem";
 import { useNotifications } from "../viewmodels/useNotifications";
 import { FlatList, View } from "react-native";
 
 export function NotificationsScreen() {
-  const { notifications, isLoading, error, reload, markAsRead } =
-    useNotifications();
+  const {
+    notifications,
+    isLoading,
+    error,
+    reload,
+    markAsRead,
+    hasUnread,
+    markAllAsRead,
+  } = useNotifications();
 
   function renderContent() {
     if (isLoading) return <ScreenState type="loading" />;
@@ -52,7 +62,29 @@ export function NotificationsScreen() {
   }
 
   return (
-    <Screen header={<Header title="Notifications" />}>
+    <Screen
+      header={
+        <Header
+          title="Notifications"
+          right={
+            hasUnread ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                accessibilityLabel="Mark all as read"
+                onPress={markAllAsRead}
+              >
+                <Ionicons
+                  name="checkmark-done-outline"
+                  size={22}
+                  color={colors.primary}
+                />
+              </Button>
+            ) : undefined
+          }
+        />
+      }
+    >
       <View className="flex-1">{renderContent()}</View>
     </Screen>
   );

@@ -144,7 +144,7 @@ export function AppointmentDetailsScreen() {
   }
 
   const footer =
-    appointment?.status === "upcoming" ? (
+    !isLoading && appointment?.status === "upcoming" ? (
       <View className="gap-sm">
         <View className="flex-row gap-sm">
           <Button

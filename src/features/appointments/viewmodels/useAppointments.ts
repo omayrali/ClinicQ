@@ -46,6 +46,10 @@ export function useAppointments() {
     router.push(`/appointments/${id}`);
   }
 
+  function findDoctor() {
+    router.push("/search");
+  }
+
   const statusOrder = { upcoming: 0, completed: 1, cancelled: 2 };
   const visibleAppointments = appointments
     .filter((a) => filter === "all" || a.status === filter)
@@ -59,5 +63,6 @@ export function useAppointments() {
     error,
     reload,
     openAppointment,
+    findDoctor,
   };
 }

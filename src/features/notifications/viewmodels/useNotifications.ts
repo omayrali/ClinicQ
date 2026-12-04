@@ -4,7 +4,9 @@ import {
   markAsRead as markNotificationAsRead,
 } from "@/data/repositories/notification.repo";
 import type { Notification } from "@/models/notification.model";
-import { useEffect, useState } from "react";
+import { getErrorMessage } from "@/utils/errors";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 
 export function useNotifications() {
   const { user } = useSession();
@@ -14,17 +16,19 @@ export function useNotifications() {
   const [error, setError] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
 
-  useEffect(() => {
-    if (!user) return;
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
 
-    getNotifications(user.id)
-      .then((data) => {
-        setNotifications(data);
-        setError("");
-      })
-      .catch(() => setError("Could not load notifications. Please try again."))
-      .finally(() => setIsLoading(false));
-  }, [user, reloadCount]);
+      getNotifications(user.id)
+        .then((data) => {
+          setNotifications(data);
+          setError("");
+        })
+        .catch((e) => setError(getErrorMessage(e)))
+        .finally(() => setIsLoading(false));
+    }, [user, reloadCount]),
+  );
 
   function reload() {
     setIsLoading(true);

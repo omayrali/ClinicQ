@@ -1,7 +1,6 @@
-import { PROFILE_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
-import { login, updateUser } from "@/data/repositories/user.repo";
+import { login, updateLogin, updateUser } from "@/data/repositories/user.repo";
 import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -84,17 +83,19 @@ export function useEditProfile() {
       setError("Passwords do not match");
       return;
     }
-    if (
-      values.email.trim().toLowerCase() !== user.email.toLowerCase() ||
-      values.password
-    ) {
-      setError(PROFILE_ERRORS.CREDENTIALS_CHANGE_UNAVAILABLE);
-      return;
-    }
 
     setSaving(true);
 
     try {
+      const emailChanged =
+        values.email.trim().toLowerCase() !== user.email.toLowerCase();
+
+      if (emailChanged || values.password) {
+        await updateLogin({
+          ...(emailChanged ? { email: values.email.trim() } : {}),
+          ...(values.password ? { password: values.password } : {}),
+        });
+      }
       const updated = await updateUser(user.id, {
         name: values.name.trim(),
         phone: values.phone.trim(),

@@ -291,3 +291,18 @@ export async function updateUser(
   const email = await getSignedInEmail();
   return toUser(data, email);
 }
+
+export async function updateLogin(changes: {
+  email?: string;
+  password?: string;
+}): Promise<void> {
+  const { error } = await supabase.auth.updateUser(changes);
+
+  if (error?.code === "email_exists") {
+    throw new EmailTakenError();
+  }
+
+  if (error) {
+    throw new RepositoryError(PROFILE_ERRORS.UPDATE_FAILED);
+  }
+}

@@ -1,9 +1,14 @@
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
-import { login, updateLogin, updateUser } from "@/data/repositories/user.repo";
+import {
+  hasPassword,
+  login,
+  updateLogin,
+  updateUser,
+} from "@/data/repositories/user.repo";
 import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { z } from "zod";
 
@@ -24,6 +29,14 @@ export function useEditProfile() {
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    hasPassword()
+      .then((has) => {
+        if (!has) setVerified(true);
+      })
+      .catch(() => {});
+  }, []);
 
   const hasChanges =
     values.name.trim().toLowerCase() !== user?.name?.trim().toLowerCase() ||

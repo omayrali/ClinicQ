@@ -13,6 +13,8 @@ type BookingSuccessProps = {
   clinic: string;
   onViewAppointment?: () => void;
   onAddToCalendar?: () => void;
+  calendarAdding?: boolean;
+  calendarAdded?: boolean;
 };
 
 export function BookingSuccess({
@@ -23,6 +25,8 @@ export function BookingSuccess({
   clinic,
   onViewAppointment,
   onAddToCalendar,
+  calendarAdding,
+  calendarAdded,
 }: BookingSuccessProps) {
   return (
     <View className="flex-1 justify-center gap-lg py-lg">
@@ -46,10 +50,15 @@ export function BookingSuccess({
           variant="outline"
           size="lg"
           className="h-12 border-primary"
+          disabled={calendarAdding || calendarAdded}
           onPress={onAddToCalendar}
         >
           <Text className="font-inter-medium text-lg text-primary">
-            Add to Google Calendar
+            {calendarAdding
+              ? "Adding..."
+              : calendarAdded
+                ? "Added to Calendar"
+                : "Add to Google Calendar"}
           </Text>
         </Button>
       </View>

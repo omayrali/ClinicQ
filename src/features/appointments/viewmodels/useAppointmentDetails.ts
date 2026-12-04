@@ -119,5 +119,7 @@ export function useAppointmentDetails() {
     cancel,
     reschedule,
     addToCalendar,
+    calendarAdding: calendar.adding,
+    calendarAdded: calendar.added,
   };
 }

@@ -239,5 +239,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     bookingError,
     booked,
     addToCalendar,
+    calendarAdding: calendar.adding,
+    calendarAdded: calendar.added,
   };
 }

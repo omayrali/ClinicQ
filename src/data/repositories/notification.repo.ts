@@ -55,6 +55,18 @@ export async function markAsRead(id: string): Promise<void> {
   }
 }
 
+export async function markAllAsRead(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("user_id", userId)
+    .eq("is_read", false);
+
+  if (error) {
+    throw new RepositoryError(NOTIFICATION_ERRORS.UPDATE_FAILED);
+  }
+}
+
 export async function createNotification(
   notification: Omit<Notification, "id" | "isRead" | "createdAt">,
 ): Promise<Notification> {

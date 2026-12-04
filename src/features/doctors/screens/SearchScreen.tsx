@@ -59,7 +59,7 @@ export function SearchScreen() {
     <Screen scroll edges={["top"]} header={header}>
       <View className="gap-lg pt-md">
         <View className="flex-row gap-sm">
-          <View className="h-11 flex-1 flex-row items-center gap-sm rounded-sm border border-border bg-surface px-md">
+          <View className="h-12 flex-1 flex-row items-center gap-sm rounded-md border border-border bg-surface px-md">
             <Ionicons name="search-outline" size={20} color={colors.muted} />
             <TextInput
               value={query}
@@ -79,7 +79,7 @@ export function SearchScreen() {
 
           <Pressable
             onPress={() => setFilterOpen(true)}
-            className="h-11 w-11 items-center justify-center rounded-sm border border-border bg-surface"
+            className="h-12 w-12 items-center justify-center rounded-md border border-border bg-surface"
           >
             <Ionicons name="options-outline" size={20} color={colors.text} />
             {activeFilters > 0 && (
@@ -103,7 +103,7 @@ export function SearchScreen() {
                 <Pressable
                   key={name}
                   onPress={() => selectSpecialty(name === "All" ? undefined : name)}
-                  className={`rounded-sm border px-md py-sm ${
+                  className={`rounded-pill border px-md py-sm ${
                     selected
                       ? "border-primary bg-primary"
                       : "border-border bg-surface"

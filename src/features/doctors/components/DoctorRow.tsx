@@ -14,22 +14,22 @@ export function DoctorRow({ doctor, onPress }: DoctorRowProps) {
   return (
     <Pressable
       onPress={onPress}
-      className="flex-row items-center gap-md rounded-sm border border-border bg-surface p-md active:opacity-70"
+      className="flex-row items-center gap-md rounded-md border border-border bg-surface p-md active:opacity-70"
     >
-      <DoctorPhoto doctor={doctor} className="h-16 w-16 rounded-sm" />
+      <DoctorPhoto doctor={doctor} className="h-20 w-20 rounded-sm" />
 
       <View className="flex-1 gap-xs">
-        <Text numberOfLines={1} className="font-inter-semibold text-md">
+        <Text numberOfLines={1} className="font-inter-semibold text-lg">
           {doctor.name}
         </Text>
-        <Text className="text-sm text-muted">{doctor.specialty}</Text>
+        <Text className="text-md text-muted">{doctor.specialty}</Text>
 
-        <View className="flex-row items-center gap-md">
-          <View className="flex-row items-center gap-xs">
+        <View className="flex-row items-center gap-sm pt-xs">
+          <View className="flex-row items-center gap-xs rounded-pill bg-secondary px-sm py-xs">
             <Ionicons name="star" size={12} color={colors.warning} />
             <Text className="text-sm">{doctor.rating ?? "New"}</Text>
           </View>
-          <Text className="font-inter-medium text-sm text-primary">
+          <Text className="font-inter-semibold text-md text-primary">
             {doctor.consultationFee} EGP
           </Text>
         </View>

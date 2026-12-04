@@ -1,21 +1,26 @@
 import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/text";
+import { AuthButton } from "@/features/auth/components/AuthButton";
 import { AuthField } from "@/features/auth/components/AuthField";
-import { AuthTabs } from "@/features/auth/components/AuthTabs";
+import { AuthHeader } from "@/features/auth/components/AuthHeader";
+import { GoogleButton } from "@/features/auth/components/GoogleButton";
 import { useRegister } from "@/features/auth/viewmodels/useRegister";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 export function RegisterScreen() {
   const router = useRouter();
-  const { values, setValue, errors, formError, loading, submit } =
+  const { values, setValue, errors, loading, submit, submitGoogle } =
     useRegister();
 
   return (
     <Screen scroll>
-      <View className="gap-lg pt-lg">
-        <AuthTabs active="signup" />
+      <View className="gap-lg pt-xl">
+        <AuthHeader
+          title="Create your account"
+          subtitle="Book clinic appointments in a few taps"
+        />
 
         <View className="gap-md">
           <AuthField
@@ -69,19 +74,20 @@ export function RegisterScreen() {
           />
         </View>
 
-        {formError !== "" && (
-          <Text className="text-md text-danger">{formError}</Text>
-        )}
+        <AuthButton label="Sign up" loading={loading} onPress={submit} />
 
-        <Button size="lg" className="h-12" disabled={loading} onPress={submit}>
-          <Text className="font-inter-semibold text-lg">
-            {loading ? "Creating account..." : "Sign up"}
-          </Text>
-        </Button>
+        <GoogleButton loading={loading} onPress={submitGoogle} />
 
         <Button variant="link" onPress={() => router.push("/terms")}>
           <Text>Terms and Conditions</Text>
         </Button>
+
+        <View className="flex-row items-center justify-center">
+          <Text className="text-md text-subtext">Already have an account?</Text>
+          <Button variant="link" onPress={() => router.replace("/login")}>
+            <Text>Sign in</Text>
+          </Button>
+        </View>
       </View>
     </Screen>
   );

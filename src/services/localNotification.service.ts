@@ -1,5 +1,4 @@
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
 
 const REMINDER_LEAD_MINUTES = 60;
 
@@ -15,13 +14,6 @@ export function configureLocalNotifications(): void {
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "Default",
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
-  }
-
   const current = await Notifications.getPermissionsAsync();
 
   if (current.granted) {

@@ -39,6 +39,7 @@ export function BookingScreen({
     slotError,
     bookingError,
     booked,
+    addToCalendar,
   } = useBooking(doctorId, appointmentId);
 
   if (!doctor || !clinic || loading) {
@@ -75,6 +76,7 @@ export function BookingScreen({
           onViewAppointment={() =>
             router.replace(`/appointments/${booked.appointment.id}`)
           }
+          onAddToCalendar={addToCalendar}
         />
       </Screen>
     );

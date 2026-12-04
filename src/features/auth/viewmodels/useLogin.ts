@@ -1,5 +1,5 @@
 import { useSession } from "@/context/SessionContext";
-import { login } from "@/data/repositories/user.repo";
+import { login, loginWithGoogle } from "@/data/repositories/user.repo";
 import { loginSchema } from "@/features/auth/schemas/loginSchema";
 import { getErrorMessage, InvalidCredentialsError } from "@/utils/errors";
 import { useRouter } from "expo-router";
@@ -55,6 +55,26 @@ export function useLogin() {
     }
   }
 
+  async function submitGoogle() {
+    setLoading(true);
+    setFormError("");
+
+    try {
+      const user = await loginWithGoogle();
+
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      signIn(user);
+      router.replace("/");
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+      setLoading(false);
+    }
+  }
+
   return {
     email,
     setEmail,
@@ -65,5 +85,6 @@ export function useLogin() {
     formError,
     loading,
     submit,
+    submitGoogle,
   };
 }

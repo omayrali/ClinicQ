@@ -8,6 +8,8 @@ import {
   RepositoryError,
   UserNotFoundError,
 } from "@/utils/errors";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 
 type ProfileRow = {
   id: string;
@@ -60,6 +62,34 @@ async function createProfile(
   return data;
 }
 
+async function findOrCreateProfile(
+  id: string,
+  name: string,
+  phone: string,
+): Promise<ProfileRow> {
+  const profile = await findProfile(id);
+
+  if (profile) {
+    return profile;
+  }
+
+  return createProfile(id, name, phone);
+}
+
+function getFragmentValue(url: string, key: string): string | null {
+  const fragment = url.split("#")[1] ?? "";
+
+  for (const pair of fragment.split("&")) {
+    const [name, value] = pair.split("=");
+
+    if (name === key) {
+      return decodeURIComponent(value ?? "");
+    }
+  }
+
+  return null;
+}
+
 async function getSignedInEmail(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
 
@@ -83,14 +113,79 @@ export async function login(email: string, password: string): Promise<User> {
     throw new RepositoryError(error.message);
   }
 
-  let profile = await findProfile(data.user.id);
-
-  if (!profile) {
-    const { name, phone } = data.user.user_metadata;
-    profile = await createProfile(data.user.id, name ?? "", phone ?? "");
-  }
+  const { name, phone } = data.user.user_metadata;
+  const profile = await findOrCreateProfile(
+    data.user.id,
+    name ?? "",
+    phone ?? "",
+  );
 
   return toUser(profile, data.user.email ?? email);
+}
+
+export async function hasPassword(): Promise<boolean> {
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error || !data.user) {
+    throw new UserNotFoundError();
+  }
+
+  const { providers } = data.user.app_metadata;
+
+  if (!providers) {
+    return true;
+  }
+
+  return providers.includes("email");
+}
+
+export async function loginWithGoogle(): Promise<User | null> {
+  const redirectTo = Linking.createURL("auth/callback");
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+
+  if (error || !data.url) {
+    throw new RepositoryError(AUTH_ERRORS.GOOGLE_LOGIN_FAILED);
+  }
+
+  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+
+  if (result.type !== "success") {
+    return null;
+  }
+
+  const accessToken = getFragmentValue(result.url, "access_token");
+  const refreshToken = getFragmentValue(result.url, "refresh_token");
+
+  if (!accessToken || !refreshToken) {
+    throw new RepositoryError(AUTH_ERRORS.GOOGLE_LOGIN_FAILED);
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+
+  if (sessionError || !sessionData.user) {
+    throw new RepositoryError(AUTH_ERRORS.GOOGLE_LOGIN_FAILED);
+  }
+
+  const { id, email, user_metadata } = sessionData.user;
+  const profile = await findOrCreateProfile(
+    id,
+    user_metadata.full_name ?? user_metadata.name ?? "",
+    "",
+  );
+
+  return toUser(profile, email ?? "");
 }
 
 export async function register(

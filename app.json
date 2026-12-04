@@ -34,7 +34,13 @@
         }
       ],
       "expo-secure-store",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ClinicQ uses your location to show the clinics closest to you."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

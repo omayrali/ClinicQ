@@ -2,6 +2,7 @@ import { PROFILE_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { login, updateUser } from "@/data/repositories/user.repo";
+import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -99,16 +100,16 @@ export function useEditProfile() {
         phone: values.phone.trim(),
       });
       signIn(updated);
-      await createNotification({
+      createNotification({
         userId: user.id,
         type: "general",
         title: "Profile updated",
         message: "Your profile details have changed.",
-      });
+      }).catch((e) => console.warn("Profile notification failed", e));
       Alert.alert("Profile updated", "Your changes have been saved.");
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(getErrorMessage(e));
       setSaving(false);
     }
   }

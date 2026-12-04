@@ -4,6 +4,8 @@ import {
   getAppointmentById,
 } from "@/data/repositories/appointment.repo";
 import { createNotification } from "@/data/repositories/notification.repo";
+import { cancelReminder, showNow } from "@/services/localNotification.service";
+import { getErrorMessage } from "@/utils/errors";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
@@ -26,7 +28,7 @@ export function useAppointmentDetails() {
         setAppointment(data);
         setError("");
       })
-      .catch(() => setError("Could not load appointment. Please try again."))
+      .catch((e) => setError(getErrorMessage(e)))
       .finally(() => setIsLoading(false));
   }, [appointmentId, reloadCount]);
 
@@ -59,20 +61,27 @@ export function useAppointmentDetails() {
 
     try {
       await cancelAppointment(appointment.id);
-      await createNotification({
-        userId: user.id,
-        appointmentId: appointment.id,
-        type: "cancellation",
-        title: "Appointment cancelled",
-        message: `Your appointment with ${appointment.doctorName} on ${new Date(appointment.date).toLocaleDateString()} at ${appointment.startTime} has been cancelled.`,
-      });
-      reload();
     } catch (e) {
-      Alert.alert(
-        "Could not cancel",
-        e instanceof Error ? e.message : "Something went wrong",
-      );
+      Alert.alert("Could not cancel", getErrorMessage(e));
+      return;
     }
+
+    const title = "Appointment cancelled";
+    const message = `Your appointment with ${appointment.doctorName} on ${new Date(appointment.date).toLocaleDateString()} at ${appointment.startTime} has been cancelled.`;
+
+    createNotification({
+      userId: user.id,
+      appointmentId: appointment.id,
+      type: "cancellation",
+      title,
+      message,
+    }).catch((e) => console.warn("Cancel notification failed", e));
+
+    showNow(title, message)
+      .then(() => cancelReminder(appointment.id))
+      .catch((e) => console.warn("Device notification failed", e));
+
+    reload();
   }
 
   function reschedule() {

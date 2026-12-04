@@ -4,7 +4,7 @@ import { Redirect } from "expo-router";
 export default function Index() {
   const { user } = useSession();
 
-  if (!user) return <Redirect href="/welcome" />;
+  if (!user) return <Redirect href="/login" />;
 
   return (
     <Redirect href={user.role === "staff" ? "/dashboard" : "/home"} />

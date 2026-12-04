@@ -1,8 +1,10 @@
+import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
 import { Text } from "@/components/ui/text";
 import { NextAppointmentCard } from "@/features/appointments/components/NextAppointmentCard";
 import { DoctorCard } from "@/features/doctors/components/DoctorCard";
+import { NearbyClinicCard } from "@/features/doctors/components/NearbyClinicCard";
 import { useHome } from "@/features/doctors/viewmodels/useHome";
 import { colors } from "@/theme/tokens";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -33,6 +35,11 @@ export function HomeScreen() {
     topDoctors,
     nextAppointment,
     unreadCount,
+    nearbyDoctors,
+    locationAllowed,
+    nearbyError,
+    showNearby,
+    enableLocation,
   } = useHome();
 
   if (loading) {
@@ -152,6 +159,47 @@ export function HomeScreen() {
             </ScrollView>
           </View>
         </View>
+
+        {showNearby && (
+          <View className="gap-sm">
+            <Text className="font-inter-semibold text-lg">Clinics near you</Text>
+
+            {!locationAllowed && (
+              <View className="gap-md rounded-sm border border-border bg-surface p-md">
+                <Text className="text-md text-muted">
+                  Allow location access to see the clinics closest to you.
+                </Text>
+                <Button onPress={enableLocation}>
+                  <Text>Show clinics near me</Text>
+                </Button>
+              </View>
+            )}
+
+            {nearbyError !== "" && (
+              <Text className="text-md text-danger">{nearbyError}</Text>
+            )}
+
+            {locationAllowed && nearbyDoctors.length > 0 && (
+              <View className="-mx-md">
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}
+                >
+                  {nearbyDoctors.map(({ doctor, clinicName, distanceKm }) => (
+                    <NearbyClinicCard
+                      key={doctor.id}
+                      doctor={doctor}
+                      clinicName={clinicName}
+                      distanceKm={distanceKm}
+                      onPress={() => router.push(`/doctors/${doctor.id}`)}
+                    />
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+          </View>
+        )}
 
         <View className="gap-sm">
           <View className="flex-row items-center justify-between">

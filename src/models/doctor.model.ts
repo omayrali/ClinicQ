@@ -1,6 +1,9 @@
+export type Gender = "male" | "female";
+
 export interface Doctor {
   id: string;
   name: string;
+  gender?: Gender;
   specialty: string;
   bio: string;
   photoUrl?: string;

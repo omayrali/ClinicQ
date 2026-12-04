@@ -5,6 +5,7 @@ import { ScreenState } from "@/components/ui/ScreenState";
 import { Text } from "@/components/ui/text";
 import { ClinicMap } from "@/features/doctors/components/ClinicMap";
 import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
+import { DoctorStat } from "@/features/doctors/components/DoctorStat";
 import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile";
 import { colors } from "@/theme/tokens";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -35,24 +36,6 @@ export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
     );
   }
 
-  const details = [
-    {
-      label: "Experience",
-      icon: "ribbon-outline",
-      value: `${doctor.yearsOfExperience} years`,
-    },
-    {
-      label: "Rating",
-      icon: "star-outline",
-      value: doctor.rating ? `${doctor.rating} / 5` : "No ratings yet",
-    },
-    {
-      label: "Consultation fee",
-      icon: "cash-outline",
-      value: `${doctor.consultationFee} EGP`,
-    },
-  ] as const;
-
   return (
     <Screen
       scroll
@@ -68,57 +51,63 @@ export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
       }
     >
       <View className="gap-lg pt-md">
-        <View className="rounded-md border border-border bg-surface p-sm">
-          <DoctorPhoto
-            doctor={doctor}
-            className="aspect-square w-full rounded-sm"
-          />
-        </View>
+        <View className="flex-row items-center gap-md rounded-md border border-border bg-surface p-md">
+          <DoctorPhoto doctor={doctor} className="h-24 w-24 rounded-sm" />
 
-        <View className="gap-xs">
-          <Text className="font-inter-semibold text-xxl">{doctor.name}</Text>
-          <Text className="text-lg text-subtext">{doctor.specialty}</Text>
-
-          <View className="flex-row items-center gap-xs pt-xs">
-            <Ionicons name="location-outline" size={16} color={colors.muted} />
-            <Text className="flex-1 text-md text-muted">
-              {clinic.name}, {clinic.address}
-            </Text>
+          <View className="flex-1 items-start gap-sm">
+            <Text className="font-inter-bold text-xl">{doctor.name}</Text>
+            <View className="rounded-pill bg-accent px-md py-xs">
+              <Text className="font-inter-medium text-sm text-primary">
+                {doctor.specialty}
+              </Text>
+            </View>
           </View>
         </View>
 
-        <View className="rounded-sm border border-border bg-surface px-md">
-          {details.map((item, index) => (
-            <View
-              key={item.label}
-              className={`flex-row items-center justify-between py-md ${
-                index > 0 ? "border-t border-border" : ""
-              }`}
-            >
-              <View className="flex-row items-center gap-sm">
-                <Ionicons name={item.icon} size={18} color={colors.primary} />
-                <Text className="text-md text-muted">{item.label}</Text>
-              </View>
-              <Text className="font-inter-medium text-md">{item.value}</Text>
-            </View>
-          ))}
+        <View className="flex-row gap-md">
+          <DoctorStat
+            icon="ribbon-outline"
+            label="Experience"
+            value={`${doctor.yearsOfExperience} yrs`}
+          />
+          <DoctorStat
+            icon="star-outline"
+            label="Rating"
+            value={doctor.rating ? `${doctor.rating}` : "New"}
+          />
+          <DoctorStat
+            icon="cash-outline"
+            label="Fee"
+            value={`${doctor.consultationFee} EGP`}
+          />
         </View>
 
-        {clinic.latitude !== undefined && clinic.longitude !== undefined && (
-          <View className="gap-sm">
-            <Text className="font-inter-semibold text-lg">Location</Text>
+        <View className="gap-sm">
+          <Text className="font-inter-semibold text-lg">About</Text>
+          <Text className="text-md leading-6 text-subtext">{doctor.bio}</Text>
+        </View>
+
+        <View className="gap-sm">
+          <Text className="font-inter-semibold text-lg">Clinic</Text>
+
+          <View className="flex-row items-center gap-md rounded-sm border border-border bg-surface p-md">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-accent">
+              <Ionicons name="location" size={20} color={colors.primary} />
+            </View>
+            <View className="flex-1">
+              <Text className="font-inter-semibold text-md">{clinic.name}</Text>
+              <Text className="text-sm text-muted">{clinic.address}</Text>
+            </View>
+          </View>
+
+          {clinic.latitude !== undefined && clinic.longitude !== undefined && (
             <ClinicMap
               clinicName={clinic.name}
               latitude={clinic.latitude}
               longitude={clinic.longitude}
               onGetDirections={openDirections}
             />
-          </View>
-        )}
-
-        <View className="gap-sm">
-          <Text className="font-inter-semibold text-lg">About</Text>
-          <Text className="text-md leading-6 text-subtext">{doctor.bio}</Text>
+          )}
         </View>
       </View>
     </Screen>

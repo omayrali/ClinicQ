@@ -13,23 +13,23 @@ insert into clinics (id, name, address, phone, location) values
   ('10000000-0000-0000-0000-000000000006', 'Rania Fouad Clinic', 'Mall of Mostakbal, El Mostakbal City, Cairo', '02 2650 3317', extensions.st_setsrid(extensions.st_makepoint(31.6, 30.05), 4326)::extensions.geography)
 on conflict (id) do nothing;
 
-insert into doctors (id, clinic_id, name, specialty, bio, consultation_fee, years_of_experience, rating) values
-  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Dr. Ahmed Hassan', 'Cardiology',
+insert into doctors (id, clinic_id, name, gender, specialty, bio, consultation_fee, years_of_experience, rating) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Dr. Ahmed Hassan', 'male', 'Cardiology',
    'Dr. Ahmed Hassan is a consultant cardiologist with 15 years of experience. He focuses on preventing heart disease and on follow-up care after treatment. He sees patients with high blood pressure, chest pain and heart rhythm problems.',
    600, 15, 4.8),
-  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'Dr. Sara Mahmoud', 'Dermatology',
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'Dr. Sara Mahmoud', 'female', 'Dermatology',
    'Dr. Sara Mahmoud is a dermatologist with 9 years of experience. She treats skin, hair and nail conditions in adults and teenagers, including acne, eczema and hair loss. Every visit ends with a clear treatment plan.',
    450, 9, 4.6),
-  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'Dr. Youssef Adel', 'Pediatrics',
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'Dr. Youssef Adel', 'male', 'Pediatrics',
    'Dr. Youssef Adel is a pediatrician with 12 years of experience caring for children from newborns to teenagers. He handles routine checkups, vaccinations and common childhood illnesses, and explains each step to parents.',
    400, 12, 4.9),
-  ('20000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000004', 'Dr. Khaled Samir', 'Orthopedics',
+  ('20000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000004', 'Dr. Khaled Samir', 'male', 'Orthopedics',
    'Dr. Khaled Samir is an orthopedic specialist with 7 years of experience. He treats bone, joint and sports injuries, including fractures, back pain and knee problems, and helps patients plan their recovery.',
    550, 7, 4.4),
-  ('20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000005', 'Dr. Mona Khalil', 'Dentistry',
+  ('20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000005', 'Dr. Mona Khalil', 'female', 'Dentistry',
    'Dr. Mona Khalil is a general dentist with 5 years of experience. She offers checkups, cleanings and fillings, and takes time to explain each treatment before starting.',
    350, 5, null),
-  ('20000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000006', 'Dr. Rania Fouad', 'ENT',
+  ('20000000-0000-0000-0000-000000000006', '10000000-0000-0000-0000-000000000006', 'Dr. Rania Fouad', 'female', 'ENT',
    'Dr. Rania Fouad is an ear, nose and throat specialist with 11 years of experience. She treats allergies, sinus problems, hearing complaints and throat infections in adults and children.',
    500, 11, 4.7)
 on conflict (id) do nothing;

@@ -31,12 +31,14 @@ export function BookingSuccess({
   return (
     <View className="flex-1 justify-center gap-lg py-lg">
       <View className="items-center gap-sm">
-        <Ionicons name="checkmark-circle" size={64} color={colors.success} />
+        <View className="h-24 w-24 items-center justify-center rounded-pill bg-success/10">
+          <Ionicons name="checkmark-circle" size={64} color={colors.success} />
+        </View>
         <Text className="font-inter-semibold text-xl">{title}</Text>
         <Text className="text-md text-subtext">with {doctorName}</Text>
       </View>
 
-      <View className="gap-md rounded-sm border border-border bg-surface p-md">
+      <View className="gap-md rounded-md border border-border bg-surface p-md">
         <DetailRow icon="calendar-outline" label="Date" value={date} />
         <DetailRow icon="time-outline" label="Time" value={time} />
         <DetailRow icon="location-outline" label="Clinic" value={clinic} />

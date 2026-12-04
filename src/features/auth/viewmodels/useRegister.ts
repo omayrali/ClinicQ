@@ -1,10 +1,11 @@
 import { useSession } from "@/context/SessionContext";
 import { createNotification } from "@/data/repositories/notification.repo";
-import { register } from "@/data/repositories/user.repo";
+import { loginWithGoogle, register } from "@/data/repositories/user.repo";
 import { registerSchema } from "@/features/auth/schemas/registerSchema";
 import { EmailTakenError, getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { toast } from "sonner-native";
 import { z } from "zod";
 
 type Field = "name" | "email" | "phone" | "password" | "confirmPassword";
@@ -25,13 +26,11 @@ export function useRegister() {
 
   const [values, setValues] = useState<Values>(emptyValues);
   const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function setValue(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError("");
   }
 
   async function submit() {
@@ -51,7 +50,6 @@ export function useRegister() {
     }
 
     setLoading(true);
-    setFormError("");
 
     try {
       const { name, email, phone, password } = result.data;
@@ -70,11 +68,30 @@ export function useRegister() {
       if (error instanceof EmailTakenError) {
         setErrors({ email: error.message });
       } else {
-        setFormError(getErrorMessage(error));
+        toast.error(getErrorMessage(error));
       }
       setLoading(false);
     }
   }
 
-  return { values, setValue, errors, formError, loading, submit };
+  async function submitGoogle() {
+    setLoading(true);
+
+    try {
+      const user = await loginWithGoogle();
+
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      signIn(user);
+      router.replace("/");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      setLoading(false);
+    }
+  }
+
+  return { values, setValue, errors, loading, submit, submitGoogle };
 }

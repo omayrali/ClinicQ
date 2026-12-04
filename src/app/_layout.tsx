@@ -18,6 +18,8 @@ import { PortalHost } from "@rn-primitives/portal";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Toaster } from "sonner-native";
 
 SplashScreen.preventAutoHideAsync();
 configureLocalNotifications();
@@ -78,9 +80,12 @@ export default function RootLayout() {
   }
 
   return (
-    <SessionProvider>
-      <RootNavigator />
-      <PortalHost />
-    </SessionProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SessionProvider>
+        <RootNavigator />
+        <PortalHost />
+      </SessionProvider>
+      <Toaster />
+    </GestureHandlerRootView>
   );
 }

@@ -14,7 +14,7 @@ export function DoctorPhoto({ doctor, className = "" }: DoctorPhotoProps) {
       className={`items-center justify-center overflow-hidden bg-secondary ${className}`}
     >
       <Image
-        source={getDoctorPhotoSource(doctor.photoUrl)}
+        source={getDoctorPhotoSource(doctor.photoUrl, doctor.gender)}
         style={{ width: "100%", height: "100%" }}
         contentFit="cover"
         contentPosition="top"

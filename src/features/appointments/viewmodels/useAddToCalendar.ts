@@ -6,20 +6,23 @@ import {
 import { loginWithGoogle } from "@/data/repositories/user.repo";
 import { CalendarTokenMissingError, getErrorMessage } from "@/utils/errors";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Linking } from "react-native";
 
 export function useAddToCalendar() {
   const { signIn } = useSession();
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
 
   async function addToCalendar(event: CalendarEvent) {
-    if (adding) return;
+    if (adding || added) return;
 
     setAdding(true);
 
     try {
+      let link: string;
+
       try {
-        await insertCalendarEvent(event);
+        link = await insertCalendarEvent(event);
       } catch (e) {
         if (!(e instanceof CalendarTokenMissingError)) throw e;
 
@@ -27,12 +30,17 @@ export function useAddToCalendar() {
         if (!user) return;
 
         signIn(user);
-        await insertCalendarEvent(event);
+        link = await insertCalendarEvent(event);
       }
 
+      setAdded(true);
       Alert.alert(
         "Added to calendar",
         "The appointment was added to your Google Calendar.",
+        [
+          { text: "Close", style: "cancel" },
+          { text: "Open", onPress: () => Linking.openURL(link) },
+        ],
       );
     } catch (e) {
       Alert.alert("Could not add to calendar", getErrorMessage(e));
@@ -41,5 +49,5 @@ export function useAddToCalendar() {
     }
   }
 
-  return { addToCalendar, adding };
+  return { addToCalendar, adding, added };
 }

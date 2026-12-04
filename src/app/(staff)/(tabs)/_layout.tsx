@@ -19,8 +19,8 @@ export default function StaffTabs() {
           name="dashboard"
           options={{
             title: "Home",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="home-outline" size={size} color={color} />
+            tabBarIcon: ({ size, focused }) => (
+              <Ionicons name="home-outline" size={size} color={focused ? colors.primary : colors.muted} />
             ),
           }}
         />
@@ -28,8 +28,8 @@ export default function StaffTabs() {
           name="appointments"
           options={{
             title: "Appointments",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="calendar-outline" size={size} color={color} />
+            tabBarIcon: ({ size, focused }) => (
+              <Ionicons name="calendar-outline" size={size} color={focused ? colors.primary : colors.muted} />
             ),
           }}
         />
@@ -37,8 +37,8 @@ export default function StaffTabs() {
           name="doctor-profile"
           options={{
             title: "Doctor Profile",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="person-outline" size={size} color={color} />
+            tabBarIcon: ({ size, focused }) => (
+              <Ionicons name="person-outline" size={size} color={focused ? colors.primary : colors.muted} />
             ),
           }}
         />

@@ -14,25 +14,24 @@ export function useNotifications() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) return;
+  const load = useCallback(() => {
+    if (!user) return;
 
-      getNotifications(user.id)
-        .then((data) => {
-          setNotifications(data);
-          setError("");
-        })
-        .catch((e) => setError(getErrorMessage(e)))
-        .finally(() => setIsLoading(false));
-    }, [user, reloadCount]),
-  );
+    getNotifications(user.id)
+      .then((data) => {
+        setNotifications(data);
+        setError("");
+      })
+      .catch((e) => setError(getErrorMessage(e)))
+      .finally(() => setIsLoading(false));
+  }, [user]);
+
+  useFocusEffect(load);
 
   function reload() {
     setIsLoading(true);
-    setReloadCount((count) => count + 1);
+    load();
   }
 
   async function markAsRead(id: string) {

@@ -21,24 +21,23 @@ export function useAppointmentDetails() {
   const [appointment, setAppointment] = useState<AppointmentView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadCount, setReloadCount] = useState(0);
 
-  useFocusEffect(
-    useCallback(() => {
-      getAppointmentById(appointmentId)
-        .then(getAppointmentView)
-        .then((data) => {
-          setAppointment(data);
-          setError("");
-        })
-        .catch((e) => setError(getErrorMessage(e)))
-        .finally(() => setIsLoading(false));
-    }, [appointmentId, reloadCount]),
-  );
+  const load = useCallback(() => {
+    getAppointmentById(appointmentId)
+      .then(getAppointmentView)
+      .then((data) => {
+        setAppointment(data);
+        setError("");
+      })
+      .catch((e) => setError(getErrorMessage(e)))
+      .finally(() => setIsLoading(false));
+  }, [appointmentId]);
+
+  useFocusEffect(load);
 
   function reload() {
     setIsLoading(true);
-    setReloadCount((count) => count + 1);
+    load();
   }
 
   function openDoctorProfile() {

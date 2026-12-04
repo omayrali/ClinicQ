@@ -6,6 +6,7 @@ import {
   updateLogin,
   updateUser,
 } from "@/data/repositories/user.repo";
+import { showNow } from "@/services/localNotification.service";
 import { getErrorMessage } from "@/utils/errors";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -123,12 +124,18 @@ export function useEditProfile() {
         title: "Profile updated",
         message: "Your profile details have changed.",
       }).catch((e) => console.warn("Profile notification failed", e));
+
+      showNow("Profile updated", "Your profile details have changed.").catch(
+        (e) => console.warn("Device notification failed", e),
+      );
+
       Alert.alert(
         "Profile updated",
         emailPending
           ? "We sent a link to your new email. Your email will change after you open it."
           : "Your changes have been saved.",
       );
+
       router.back();
     } catch (e) {
       setError(getErrorMessage(e));

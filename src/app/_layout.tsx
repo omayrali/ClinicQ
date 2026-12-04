@@ -7,6 +7,7 @@ import {
 } from "@expo-google-fonts/inter";
 import "../../global.css";
 
+import { AnimatedSplash } from "@/components/AnimatedSplash";
 import { SessionProvider, useSession } from "@/context/SessionContext";
 import {
   configureLocalNotifications,
@@ -16,20 +17,19 @@ import { requestLocationPermission } from "@/services/location.service";
 import { PortalHost } from "@rn-primitives/portal";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 SplashScreen.preventAutoHideAsync();
 configureLocalNotifications();
 
 function RootNavigator() {
   const { user, isLoading } = useSession();
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
 
-  // Keep the splash screen up until we know if someone is logged in.
   useEffect(() => {
-    if (!isLoading) {
-      SplashScreen.hideAsync();
-    }
-  }, [isLoading]);
+    SplashScreen.hideAsync();
+  }, []);
 
   useEffect(() => {
     async function askPermissions() {
@@ -44,8 +44,8 @@ function RootNavigator() {
     askPermissions();
   }, []);
 
-  if (isLoading) {
-    return null;
+  if (isLoading || !splashDone) {
+    return <AnimatedSplash onFinish={finishSplash} />;
   }
 
   return (

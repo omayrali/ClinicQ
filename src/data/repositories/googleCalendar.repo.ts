@@ -20,7 +20,7 @@ export function clearGoogleToken() {
   googleToken = null;
 }
 
-export async function insertCalendarEvent(event: CalendarEvent): Promise<void> {
+export async function insertCalendarEvent(event: CalendarEvent): Promise<string> {
   if (!googleToken || googleToken.expiresAt <= Date.now()) {
     throw new CalendarTokenMissingError();
   }
@@ -65,4 +65,12 @@ export async function insertCalendarEvent(event: CalendarEvent): Promise<void> {
   if (!response.ok) {
     throw new RepositoryError(CALENDAR_ERRORS.ADD_FAILED);
   }
+
+  const data = await response.json().catch(() => null);
+
+  if (!data?.htmlLink) {
+    throw new RepositoryError(CALENDAR_ERRORS.ADD_FAILED);
+  }
+
+  return data.htmlLink;
 }

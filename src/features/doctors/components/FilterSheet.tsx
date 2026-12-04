@@ -29,7 +29,7 @@ function Options({ labels, selected, onSelect }: OptionsProps) {
         <Pressable
           key={label}
           onPress={() => onSelect(index)}
-          className={`rounded-sm border px-md py-sm ${
+          className={`rounded-pill border px-md py-sm ${
             index === selected
               ? "border-primary bg-primary"
               : "border-border bg-surface"

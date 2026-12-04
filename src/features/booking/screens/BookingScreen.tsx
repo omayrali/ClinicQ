@@ -12,7 +12,13 @@ import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
 import { colors } from "@/theme/tokens";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+
+const groupIcons = {
+  Morning: "sunny-outline",
+  Afternoon: "partly-sunny-outline",
+  Evening: "moon-outline",
+} as const;
 
 export function BookingScreen({
   doctorId,
@@ -93,6 +99,12 @@ export function BookingScreen({
     );
   }
 
+  const buttonLabel = !selectedSlot
+    ? "Choose a time"
+    : appointmentId
+      ? "Confirm Reschedule"
+      : "Confirm Booking";
+
   return (
     <Screen
       scroll
@@ -104,26 +116,24 @@ export function BookingScreen({
           disabled={submitting}
           onPress={confirm}
         >
-          <Text className="font-inter-semibold text-lg">
-            {submitting
-              ? appointmentId
-                ? "Rescheduling..."
-                : "Booking..."
-              : !selectedSlot
-                ? "Choose a time"
-                : appointmentId
-                  ? "Confirm Reschedule"
-                  : "Confirm Booking"}
-          </Text>
+          {submitting ? (
+            <ActivityIndicator color={colors.surface} />
+          ) : (
+            <Text className="font-inter-semibold text-lg">{buttonLabel}</Text>
+          )}
         </Button>
       }
     >
       <View className="gap-lg pt-md">
-        <View className="flex-row items-center gap-md rounded-sm border border-border bg-surface p-md">
+        <View className="flex-row items-center gap-md rounded-md border border-border bg-surface p-md">
           <DoctorPhoto doctor={doctor} className="h-16 w-16 rounded-sm" />
-          <View className="flex-1 gap-xs">
+          <View className="flex-1 items-start gap-xs">
             <Text className="font-inter-semibold text-lg">{doctor.name}</Text>
-            <Text className="text-md text-subtext">{doctor.specialty}</Text>
+            <View className="rounded-pill bg-accent px-md py-xs">
+              <Text className="font-inter-medium text-sm text-primary">
+                {doctor.specialty}
+              </Text>
+            </View>
             <View className="flex-row items-center gap-xs">
               <Ionicons name="location-outline" size={14} color={colors.muted} />
               <Text numberOfLines={1} className="flex-1 text-sm text-muted">
@@ -167,7 +177,14 @@ export function BookingScreen({
         {slotGroups.map((group) => (
           <View key={group.title} className="gap-md">
             <View className="flex-row items-center justify-between">
-              <Text className="font-inter-semibold text-lg">{group.title}</Text>
+              <View className="flex-row items-center gap-sm">
+                <Ionicons
+                  name={groupIcons[group.title as keyof typeof groupIcons]}
+                  size={20}
+                  color={colors.primary}
+                />
+                <Text className="font-inter-semibold text-lg">{group.title}</Text>
+              </View>
               <Text className="text-md text-muted">
                 {group.slots.filter((slot) => slot.status === "available").length}{" "}
                 available
@@ -197,7 +214,7 @@ export function BookingScreen({
         )}
 
         {selectedSlot && (
-          <View className="gap-md rounded-sm border border-border bg-surface p-md">
+          <View className="gap-md rounded-md border border-primary bg-surface p-md">
             <Text className="font-inter-semibold text-lg">Your booking</Text>
             <DetailRow
               icon="calendar-outline"

@@ -1,12 +1,13 @@
 import { DOCTOR_ERRORS } from "@/constants/error.constants";
 import { supabase } from "@/data/supabase";
-import type { Doctor } from "@/models/doctor.model";
+import type { Doctor, Gender } from "@/models/doctor.model";
 import { DoctorNotFoundError, RepositoryError } from "@/utils/errors";
 
 type DoctorRow = {
   id: string;
   clinic_id: string;
   name: string;
+  gender: Gender | null;
   specialty: string;
   bio: string;
   photo_url: string | null;
@@ -19,6 +20,7 @@ function toDoctor(row: DoctorRow): Doctor {
   return {
     id: row.id,
     name: row.name,
+    gender: row.gender ?? undefined,
     specialty: row.specialty,
     bio: row.bio,
     photoUrl: row.photo_url ?? undefined,

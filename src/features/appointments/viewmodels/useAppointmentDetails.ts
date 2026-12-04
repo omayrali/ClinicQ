@@ -79,8 +79,8 @@ export function useAppointmentDetails() {
       message,
     }).catch((e) => console.warn("Cancel notification failed", e));
 
-    showNow(title, message)
-      .then(() => cancelReminder(appointment.id))
+    cancelReminder(appointment.id)
+      .then(() => showNow(title, message))
       .catch((e) => console.warn("Device notification failed", e));
 
     reload();

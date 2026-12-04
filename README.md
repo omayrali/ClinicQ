@@ -1,56 +1,129 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="src/public/images/ClinicQ-logo-blue.png" alt="ClinicQ logo" width="420" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# ClinicQ
 
-## Get started
+ClinicQ is a mobile app for booking appointments at single-doctor outpatient clinics. Patients find a doctor, pick a free time slot and manage their bookings. Clinic staff manage the doctor's schedule and the day's appointments.
 
-1. Install dependencies
+## Tech stack
 
-   ```bash
-   npm install
-   ```
+![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%26_Database-3FCF8E?logo=supabase&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PostGIS-4169E1?logo=postgresql&logoColor=white)
+![NativeWind](https://img.shields.io/badge/NativeWind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white)
+![Jest](https://img.shields.io/badge/Jest-30-C21325?logo=jest&logoColor=white)
+![Google](https://img.shields.io/badge/Google-Sign--in-4285F4?logo=google&logoColor=white)
 
-2. Start the app
+| Area | Technology |
+| --- | --- |
+| App | React Native, Expo SDK 58, TypeScript |
+| Navigation | Expo Router (file-based routing) |
+| Styling | NativeWind (Tailwind CSS for React Native) |
+| Backend | Supabase: Auth, Postgres, Storage |
+| Location | PostGIS, `expo-location`, `react-native-maps` |
+| Notifications | `expo-notifications` (local) |
+| Forms | Zod validation |
+| Feedback | Sonner toasts (`sonner-native`) |
+| Testing | Jest with `jest-expo` |
 
-   ```bash
-   npx expo start
-   ```
+## Features
 
-In the output, you'll find options to open the app in a
+### Patients
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Sign up, log in (email and password, or Google) and reset a forgotten password with a 6-digit email code
+- Home screen with the next appointment, specialties, nearby clinics (by location) and top-rated doctors
+- Search doctors by name or specialty, with price and rating filters
+- Doctor profile with experience, rating, fee, bio and a clinic map with directions
+- Book, reschedule and cancel appointments
+- Local notifications for confirmations and reminders, plus an in-app notification list
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Clinic staff
 
-## Get a fresh project
+- Dashboard of the day's appointments
+- Manage the doctor's working schedule and profile
 
-When you're ready, run:
+## Architecture
 
-```bash
-npm run reset-project
+The app follows MVVM, organised by feature (`src/features/<feature>`):
+
+- **Model**: TypeScript interfaces in `src/models`
+- **View**: screens and components, presentation only
+- **ViewModel**: one custom hook per screen (for example `useBooking`, `useSearch`), holding state and calling repositories
+- **Repository**: `src/data/repositories/*.repo.ts`, the only code that reads or writes data (Supabase)
+
+Dependencies go one way: View → ViewModel → Repository → Supabase.
+
+Booking, cancelling and rescheduling run as Postgres functions (`supabase/migrations/*_booking_functions.sql`), so each one succeeds or fails as a whole and two patients cannot book the same slot.
+
+## Project structure
+
+```text
+src/
+  app/            Routes (Expo Router): (auth), (patient), (staff)
+  features/       auth, booking, doctors, appointments, notifications, profile, staff
+  data/           Supabase client and repositories
+  models/         TypeScript interfaces
+  services/       Device services: local notifications, location
+  components/ui/  Shared UI components
+  constants/      Error messages and image assets
+  theme/          Colors, spacing and fonts
+supabase/
+  migrations/     Database schema, policies and functions
+  seed.sql        Sample clinics, doctors and schedules
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Getting started
 
-### Other setup steps
+### 1. Install
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+```
 
-## Learn more
+### 2. Environment variables
 
-To learn more about developing your project with Expo, look at the following resources:
+Copy `.env.example` to `.env.local` and fill in your Supabase project's values:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_KEY=
+SUPABASE_PASSWORD=
+```
 
-## Join the community
+Never commit `.env.local`.
 
-Join our community of developers creating universal apps.
+### 3. Database
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Link the Supabase CLI to your project, then apply the migrations:
+
+```bash
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+To load the sample data, run `supabase/seed.sql` in the Supabase SQL editor. Re-running it deletes and recreates the sample clinics and doctors, along with their slots and appointments.
+
+### 4. Run the app
+
+```bash
+npx expo start
+```
+
+- **iOS simulator**: press `i`. The CLI installs the matching Expo Go automatically.
+- **Phone**: install Expo Go (it must support SDK 58) and scan the QR code. The phone and computer must be on the same Wi-Fi network. If they cannot reach each other, use `npx expo start --tunnel`.
+
+Google sign-in needs the app's redirect URLs (`exp://**` and `clinicq://**`) in Supabase under Authentication → URL Configuration.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npx expo start` | Start the development server |
+| `npx expo start -c` | Start with a cleared cache |
+| `npx tsc --noEmit` | Type-check the project |
+| `npm test` | Run the unit tests (Jest with `jest-expo`) |
+| `npm run lint` | Run ESLint |

@@ -90,12 +90,15 @@ export function useEditProfile() {
       const emailChanged =
         values.email.trim().toLowerCase() !== user.email.toLowerCase();
 
+      let emailPending = false;
+
       if (emailChanged || values.password) {
-        await updateLogin({
+        emailPending = await updateLogin({
           ...(emailChanged ? { email: values.email.trim() } : {}),
           ...(values.password ? { password: values.password } : {}),
         });
       }
+
       const updated = await updateUser(user.id, {
         name: values.name.trim(),
         phone: values.phone.trim(),
@@ -107,7 +110,12 @@ export function useEditProfile() {
         title: "Profile updated",
         message: "Your profile details have changed.",
       }).catch((e) => console.warn("Profile notification failed", e));
-      Alert.alert("Profile updated", "Your changes have been saved.");
+      Alert.alert(
+        "Profile updated",
+        emailPending
+          ? "We sent a link to your new email. Your email will change after you open it."
+          : "Your changes have been saved.",
+      );
       router.back();
     } catch (e) {
       setError(getErrorMessage(e));

@@ -295,8 +295,8 @@ export async function updateUser(
 export async function updateLogin(changes: {
   email?: string;
   password?: string;
-}): Promise<void> {
-  const { error } = await supabase.auth.updateUser(changes);
+}): Promise<boolean> {
+  const { data, error } = await supabase.auth.updateUser(changes);
 
   if (error?.code === "email_exists") {
     throw new EmailTakenError();
@@ -305,4 +305,6 @@ export async function updateLogin(changes: {
   if (error) {
     throw new RepositoryError(PROFILE_ERRORS.UPDATE_FAILED);
   }
+
+  return Boolean(data.user?.new_email);
 }

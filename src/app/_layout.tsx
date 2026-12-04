@@ -12,6 +12,7 @@ import {
   configureLocalNotifications,
   requestNotificationPermission,
 } from "@/services/localNotification.service";
+import { requestLocationPermission } from "@/services/location.service";
 import { PortalHost } from "@rn-primitives/portal";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -31,9 +32,16 @@ function RootNavigator() {
   }, [isLoading]);
 
   useEffect(() => {
-    requestNotificationPermission().catch((error) =>
-      console.warn("Notification permission failed", error),
-    );
+    async function askPermissions() {
+      try {
+        await requestNotificationPermission();
+        await requestLocationPermission();
+      } catch (error) {
+        console.warn("Permission request failed", error);
+      }
+    }
+
+    askPermissions();
   }, []);
 
   if (isLoading) {

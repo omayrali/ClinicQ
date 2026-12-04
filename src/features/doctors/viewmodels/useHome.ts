@@ -1,5 +1,9 @@
 import { useSession } from "@/context/SessionContext";
-import { getDoctors } from "@/data/repositories/doctor.repo";
+import { getNearbyClinics } from "@/data/repositories/clinic.repo";
+import {
+  getDoctorByClinicId,
+  getDoctors,
+} from "@/data/repositories/doctor.repo";
 import { getNotifications } from "@/data/repositories/notification.repo";
 import { getAppointmentsByPatient } from "@/data/repositories/appointment.repo";
 import {
@@ -8,8 +12,23 @@ import {
 } from "@/features/appointments/viewmodels/appointmentView";
 import type { Doctor } from "@/models/doctor.model";
 import type { Notification } from "@/models/notification.model";
+import {
+  getCurrentCoordinates,
+  getLocationPermission,
+  requestLocationPermission,
+} from "@/services/location.service";
+import { getErrorMessage } from "@/utils/errors";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { Linking } from "react-native";
+
+const NEARBY_LIMIT = 4;
+
+export type NearbyDoctor = {
+  doctor: Doctor;
+  clinicName: string;
+  distanceKm: number;
+};
 
 export function useHome() {
   const { user } = useSession();
@@ -20,6 +39,63 @@ export function useHome() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [nearbyDoctors, setNearbyDoctors] = useState<NearbyDoctor[]>([]);
+  const [locationAllowed, setLocationAllowed] = useState(true);
+  const [nearbyError, setNearbyError] = useState("");
+
+  const loadNearby = useCallback(async () => {
+    setNearbyError("");
+
+    try {
+      const permission = await getLocationPermission();
+      setLocationAllowed(permission.granted);
+
+      if (!permission.granted) {
+        setNearbyDoctors([]);
+        return;
+      }
+
+      const coordinates = await getCurrentCoordinates();
+
+      if (!coordinates) {
+        return;
+      }
+
+      const clinics = (
+        await getNearbyClinics(coordinates.latitude, coordinates.longitude)
+      ).slice(0, NEARBY_LIMIT);
+      const clinicDoctors = await Promise.all(
+        clinics.map((clinic) => getDoctorByClinicId(clinic.id)),
+      );
+
+      setNearbyDoctors(
+        clinics.map((clinic, index) => ({
+          doctor: clinicDoctors[index],
+          clinicName: clinic.name,
+          distanceKm: clinic.distanceKm,
+        })),
+      );
+    } catch (e) {
+      setNearbyError(getErrorMessage(e));
+    }
+  }, []);
+
+  async function enableLocation() {
+    try {
+      const { canAskAgain } = await getLocationPermission();
+
+      if (!canAskAgain) {
+        Linking.openSettings();
+        return;
+      }
+
+      if (await requestLocationPermission()) {
+        await loadNearby();
+      }
+    } catch (e) {
+      setNearbyError(getErrorMessage(e));
+    }
+  }
 
   // Runs every time the Home tab comes back into view, so a new booking shows up
   useFocusEffect(
@@ -34,10 +110,11 @@ export function useHome() {
           setError(true);
         }
         setLoading(false);
+        loadNearby();
       }
 
       loadData();
-    }, [userId]),
+    }, [userId, loadNearby]),
   );
 
   const categories = doctors
@@ -59,5 +136,10 @@ export function useHome() {
     topDoctors,
     nextAppointment,
     unreadCount,
+    nearbyDoctors,
+    locationAllowed,
+    nearbyError,
+    showNearby: !locationAllowed || nearbyError !== "" || nearbyDoctors.length > 0,
+    enableLocation,
   };
 }

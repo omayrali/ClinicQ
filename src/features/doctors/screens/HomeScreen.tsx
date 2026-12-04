@@ -2,20 +2,15 @@ import { Button } from "@/components/ui/button";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
 import { Text } from "@/components/ui/text";
-import { NextAppointmentCard } from "@/features/appointments/components/NextAppointmentCard";
 import { DoctorCard } from "@/features/doctors/components/DoctorCard";
 import { NearbyClinicCard } from "@/features/doctors/components/NearbyClinicCard";
+import { NextAppointmentHero } from "@/features/doctors/components/NextAppointmentHero";
+import { SpecialtyTile } from "@/features/doctors/components/SpecialtyTile";
 import { useHome } from "@/features/doctors/viewmodels/useHome";
 import { colors } from "@/theme/tokens";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
-
-const quickActions = [
-  { label: "Appointments", icon: "calendar-outline", path: "/appointments" },
-  { label: "Find a Doctor", icon: "search-outline", path: "/search" },
-  { label: "Notifications", icon: "notifications-outline", path: "/notifications" },
-] as const;
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -41,6 +36,8 @@ export function HomeScreen() {
     showNearby,
     enableLocation,
   } = useHome();
+
+  const firstName = userName.split(" ")[0];
 
   if (loading) {
     return (
@@ -70,21 +67,25 @@ export function HomeScreen() {
             onPress={() => router.navigate("/profile")}
             className="flex-row items-center gap-md"
           >
-            <View className="h-11 w-11 items-center justify-center rounded-full bg-primaryDark">
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-primary">
               <Text className="font-inter-semibold text-lg text-white">
                 {userName.charAt(0)}
               </Text>
             </View>
             <View>
               <Text className="text-sm text-muted">{getGreeting()}</Text>
-              <Text className="font-inter-semibold text-xl">{userName}</Text>
+              <Text className="font-inter-bold text-xl">{firstName}</Text>
             </View>
           </Pressable>
 
-          <Pressable onPress={() => router.push("/notifications")}>
+          <Pressable
+            onPress={() => router.push("/notifications")}
+            accessibilityLabel="Notifications"
+            className="h-11 w-11 items-center justify-center rounded-full border border-border bg-surface"
+          >
             <Ionicons
               name="notifications-outline"
-              size={26}
+              size={22}
               color={colors.text}
             />
             {unreadCount > 0 && (
@@ -97,12 +98,13 @@ export function HomeScreen() {
 
         <Pressable
           onPress={() => router.push("/search")}
-          className="h-11 flex-row items-center gap-sm rounded-sm border border-border bg-surface px-md"
+          className="h-12 flex-row items-center gap-sm rounded-md border border-border bg-surface px-md"
         >
           <Ionicons name="search-outline" size={20} color={colors.muted} />
-          <Text className="text-md text-muted">
+          <Text className="flex-1 text-md text-muted">
             Search doctors or specialties
           </Text>
+          <Ionicons name="options-outline" size={20} color={colors.muted} />
         </Pressable>
 
         <View className="gap-sm">
@@ -115,7 +117,7 @@ export function HomeScreen() {
             </Pressable>
           </View>
 
-          <NextAppointmentCard
+          <NextAppointmentHero
             appointment={nextAppointment}
             onPress={() =>
               nextAppointment
@@ -125,19 +127,6 @@ export function HomeScreen() {
           />
         </View>
 
-        <View className="flex-row gap-md">
-          {quickActions.map((action) => (
-            <Pressable
-              key={action.label}
-              onPress={() => router.push(action.path)}
-              className="flex-1 items-center gap-sm rounded-sm border border-border bg-surface py-md active:opacity-70"
-            >
-              <Ionicons name={action.icon} size={22} color={colors.primary} />
-              <Text className="text-sm">{action.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-
         <View className="gap-sm">
           <Text className="font-inter-semibold text-lg">Specialties</Text>
 
@@ -145,16 +134,14 @@ export function HomeScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+              contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}
             >
               {categories.map((specialty) => (
-                <Pressable
+                <SpecialtyTile
                   key={specialty}
+                  specialty={specialty}
                   onPress={() => router.push(`/search?specialty=${specialty}`)}
-                  className="rounded-sm border border-border bg-surface px-md py-sm"
-                >
-                  <Text className="text-md">{specialty}</Text>
-                </Pressable>
+                />
               ))}
             </ScrollView>
           </View>

@@ -3,6 +3,7 @@ import { Header } from "@/components/ui/Header";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
 import { Text } from "@/components/ui/text";
+import { ClinicMap } from "@/features/doctors/components/ClinicMap";
 import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
 import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile";
 import { colors } from "@/theme/tokens";
@@ -13,7 +14,8 @@ import { View } from "react-native";
 export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
   const router = useRouter();
 
-  const { doctor, clinic, error } = useDoctorProfile(doctorId);
+  const { doctor, clinic, error, openDirections } =
+    useDoctorProfile(doctorId);
 
   const header = <Header title="Doctor Profile" />;
 
@@ -101,6 +103,18 @@ export function DoctorProfileScreen({ doctorId }: { doctorId: string }) {
             </View>
           ))}
         </View>
+
+        {clinic.latitude !== undefined && clinic.longitude !== undefined && (
+          <View className="gap-sm">
+            <Text className="font-inter-semibold text-lg">Location</Text>
+            <ClinicMap
+              clinicName={clinic.name}
+              latitude={clinic.latitude}
+              longitude={clinic.longitude}
+              onGetDirections={openDirections}
+            />
+          </View>
+        )}
 
         <View className="gap-sm">
           <Text className="font-inter-semibold text-lg">About</Text>

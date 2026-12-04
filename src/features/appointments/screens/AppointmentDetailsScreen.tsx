@@ -20,6 +20,8 @@ export function AppointmentDetailsScreen() {
     cancel,
     reschedule,
     addToCalendar,
+    calendarAdding,
+    calendarAdded,
   } = useAppointmentDetails();
 
   function renderContent() {
@@ -158,9 +160,17 @@ export function AppointmentDetailsScreen() {
             <Text className="font-inter-semibold text-lg">Reschedule</Text>
           </Button>
         </View>
-        <Button className="h-12 rounded-pill" onPress={addToCalendar}>
+        <Button
+          className="h-12 rounded-pill"
+          disabled={calendarAdding || calendarAdded}
+          onPress={addToCalendar}
+        >
           <Text className="font-inter-semibold text-lg">
-            Add to Google Calendar
+            {calendarAdding
+              ? "Adding..."
+              : calendarAdded
+                ? "Added to Calendar"
+                : "Add to Google Calendar"}
           </Text>
         </Button>
       </View>

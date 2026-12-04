@@ -6,6 +6,7 @@ import {
 } from "@/data/repositories/appointment.repo";
 import { createNotification } from "@/data/repositories/notification.repo";
 import { getSlotsByDoctor } from "@/data/repositories/slot.repo";
+import { useAddToCalendar } from "@/features/appointments/viewmodels/useAddToCalendar";
 import { useDoctorProfile } from "@/features/doctors/viewmodels/useDoctorProfile";
 import type { Appointment } from "@/models/appointment.model";
 import type { Slot } from "@/models/slot.model";
@@ -49,6 +50,7 @@ export function groupSlotsByPartOfDay(slots: Slot[]) {
 export function useBooking(doctorId: string, appointmentId?: string) {
   const { user } = useSession();
   const { doctor, clinic, error } = useDoctorProfile(doctorId);
+  const calendar = useAddToCalendar();
 
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(true);
@@ -207,6 +209,19 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     setSubmitting(false);
   }
 
+  function addToCalendar() {
+    if (!booked || !doctor || !clinic) return;
+
+    calendar.addToCalendar({
+      title: `Appointment with ${doctor.name}`,
+      description: `${doctor.specialty} appointment at ${clinic.name}`,
+      location: clinic.address,
+      date: booked.slot.date,
+      startTime: booked.slot.startTime,
+      endTime: booked.slot.endTime,
+    });
+  }
+
   return {
     doctor,
     clinic,
@@ -223,5 +238,8 @@ export function useBooking(doctorId: string, appointmentId?: string) {
     slotError,
     bookingError,
     booked,
+    addToCalendar,
+    calendarAdding: calendar.adding,
+    calendarAdded: calendar.added,
   };
 }

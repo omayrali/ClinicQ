@@ -1,6 +1,7 @@
 import {
   APPOINTMENT_ERRORS,
   AUTH_ERRORS,
+  CALENDAR_ERRORS,
   CLINIC_ERRORS,
   DOCTOR_ERRORS,
   GENERIC_ERRORS,
@@ -88,5 +89,12 @@ export class UserNotFoundError extends RepositoryError {
   constructor() {
     super(AUTH_ERRORS.USER_NOT_FOUND);
     this.name = "UserNotFoundError";
+  }
+}
+
+export class CalendarTokenMissingError extends RepositoryError {
+  constructor() {
+    super(CALENDAR_ERRORS.SIGN_IN_REQUIRED);
+    this.name = "CalendarTokenMissingError";
   }
 }

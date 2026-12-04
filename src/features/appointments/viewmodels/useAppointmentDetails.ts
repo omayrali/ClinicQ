@@ -10,11 +10,13 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import { getAppointmentView, type AppointmentView } from "./appointmentView";
+import { useAddToCalendar } from "./useAddToCalendar";
 
 export function useAppointmentDetails() {
   const router = useRouter();
   const { user } = useSession();
   const { appointmentId } = useLocalSearchParams<{ appointmentId: string }>();
+  const calendar = useAddToCalendar();
 
   const [appointment, setAppointment] = useState<AppointmentView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -95,7 +97,18 @@ export function useAppointmentDetails() {
     });
   }
 
-  function addToCalendar() {}
+  function addToCalendar() {
+    if (!appointment) return;
+
+    calendar.addToCalendar({
+      title: `Appointment with ${appointment.doctorName}`,
+      description: `${appointment.specialty} appointment at ${appointment.clinicName}`,
+      location: appointment.clinicAddress,
+      date: appointment.date,
+      startTime: appointment.startTime,
+      endTime: appointment.endTime,
+    });
+  }
 
   return {
     appointment,
@@ -106,5 +119,7 @@ export function useAppointmentDetails() {
     cancel,
     reschedule,
     addToCalendar,
+    calendarAdding: calendar.adding,
+    calendarAdded: calendar.added,
   };
 }

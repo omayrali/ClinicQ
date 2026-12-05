@@ -9,7 +9,7 @@ import {
 } from '@/data/repositories/doctor.repo';
 
 type EditableDoctorFields = Partial<
-  Omit<Doctor, 'id' | 'clinicId' | 'photoKey'>
+  Omit<Doctor, 'id' | 'clinicId'>
 >;
 
 function toDraft(doctor: Doctor): EditableDoctorFields {
@@ -17,6 +17,7 @@ function toDraft(doctor: Doctor): EditableDoctorFields {
     name: doctor.name,
     specialty: doctor.specialty,
     bio: doctor.bio,
+    photoKey: doctor.photoKey,
     consultationFee: doctor.consultationFee,
     yearsOfExperience: doctor.yearsOfExperience,
     rating: doctor.rating,

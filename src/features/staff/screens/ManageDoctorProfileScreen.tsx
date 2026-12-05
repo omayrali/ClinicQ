@@ -13,19 +13,18 @@ import { useManageDoctorProfileViewModel } from '../viewmodels/useDoctorProfile'
 import { router } from 'expo-router';
 
 export default function ManageDoctorProfileScreen() {
-  const {
-    doctors,
-    selectedDoctor,
-    draft,
-    loading,
-    saving,
-    error,
-    successMessage,
-    hasChanges,
-    updateDraft,
-    saveChanges,
-    reload,
-  } = useManageDoctorProfileViewModel();
+ const {
+  selectedDoctor,
+  draft,
+  loading,
+  saving,
+  error,
+  successMessage,
+  hasChanges,
+  updateDraft,
+  saveChanges,
+  reload,
+} = useManageDoctorProfileViewModel();
 
   const [feeInput, setFeeInput] = useState('');
   const [experienceInput, setExperienceInput] = useState('');

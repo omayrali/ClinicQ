@@ -10,6 +10,8 @@ import { getAllAppointments } from '@/data/repositories/appointment.repo';
 import type { Clinic } from '@/models/clinic.model';
 import type { Doctor } from '@/models/doctor.model';
 
+import { getErrorMessage } from '@/utils/errors';
+
 type DashboardStats = {
   doctorsManaged: number;
   completedAppointments: number;
@@ -63,8 +65,8 @@ export function useStaffDashboardViewModel() {
           (appointment) => appointment.status === 'upcoming',
         ).length,
       });
-    } catch {
-      setError('Could not load dashboard data. Please try again.');
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }

@@ -68,3 +68,24 @@ export const STAFF_ERRORS = {
   ADD_SLOT_FAILED: "Could not add the appointment slot",
   REMOVE_SLOT_FAILED: "Could not remove the appointment slot",
 };
+
+export const SCHEDULE_VALIDATION = {
+  SLOT_DURATION_REQUIRED: "Slot duration must be greater than zero.",
+  SLOT_DURATION_INVALID: "Slot duration must be a positive whole number.",
+  INVALID_WORKING_HOURS:
+    "Each working day must have a valid start and end time.",
+  SELECT_DATE: "Select a date before adding a slot.",
+  NOT_WORKING_DAY: "The doctor does not work on the selected day.",
+  INVALID_SLOT_TIME: "Enter a valid start time and end time.",
+  OUTSIDE_WORKING_HOURS:
+    "The slot must be within the doctor’s working hours.",
+  SLOT_OVERLAP: "This slot overlaps an existing slot.",
+  SLOT_DURATION_MISMATCH: (minutes: number) =>
+    `Each slot must be exactly ${minutes} minutes long.`,
+};
+
+export const SCHEDULE_SUCCESS = {
+  UPDATE: "Doctor schedule updated successfully.",
+  ADD_SLOT: "Appointment slot added successfully.",
+  REMOVE_SLOT: "Appointment slot removed successfully.",
+};

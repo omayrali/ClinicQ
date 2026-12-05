@@ -20,6 +20,11 @@ import {
   removeSlot as removeSlotRepo,
 } from '@/data/repositories/slot.repo';
 
+import {
+  SCHEDULE_SUCCESS,
+  SCHEDULE_VALIDATION,
+  STAFF_ERRORS,
+} from '@/constants/error.constants';
 import { getErrorMessage } from '@/utils/errors';
 
 const DAY_NAMES = [
@@ -87,7 +92,6 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     draft !== null &&
     JSON.stringify(schedule) !== JSON.stringify(draft);
 
-  // Load the assigned doctor and their schedule.
   const loadSchedule = useCallback(async () => {
     try {
       setLoading(true);
@@ -100,7 +104,6 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
       setDoctor(doctorResult);
       setSchedule(scheduleResult);
-
       setDraft({
         ...scheduleResult,
         workingDays: scheduleResult.workingDays.map((day) => ({
@@ -114,7 +117,6 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     }
   }, [doctorId]);
 
-  // Load slots for the selected date.
   const loadSlots = useCallback(async () => {
     if (!selectedDate) {
       setSlots([]);
@@ -134,15 +136,12 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     }
   }, [doctorId, selectedDate]);
 
-  // Reload the schedule whenever the screen gains focus.
   useFocusEffect(
     useCallback(() => {
       void loadSchedule();
     }, [loadSchedule]),
   );
 
-  // Reload slots whenever the screen gains focus
-  // or the selected date changes while focused.
   useFocusEffect(
     useCallback(() => {
       void loadSlots();
@@ -158,7 +157,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
   const updateSlotDuration = (minutes: number) => {
     if (!draft || !Number.isFinite(minutes) || minutes <= 0) {
-      setFormError('Slot duration must be greater than zero.');
+      setFormError(SCHEDULE_VALIDATION.SLOT_DURATION_REQUIRED);
       return;
     }
 
@@ -224,7 +223,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
   const saveSchedule = async () => {
     if (!draft) {
-      setError('No schedule is available to save.');
+      setError(STAFF_ERRORS.LOAD_SCHEDULE_FAILED);
       return;
     }
 
@@ -232,7 +231,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
       !Number.isInteger(draft.slotMinutes) ||
       draft.slotMinutes <= 0
     ) {
-      setFormError('Slot duration must be a positive whole number.');
+      setFormError(SCHEDULE_VALIDATION.SLOT_DURATION_INVALID);
       return;
     }
 
@@ -244,9 +243,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     );
 
     if (invalidDay) {
-      setFormError(
-        'Each working day must have a valid start and end time.',
-      );
+      setFormError(SCHEDULE_VALIDATION.INVALID_WORKING_HOURS);
       return;
     }
 
@@ -272,7 +269,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
         })),
       });
 
-      setSuccessMessage('Doctor schedule updated successfully.');
+      setSuccessMessage(SCHEDULE_SUCCESS.UPDATE);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -295,12 +292,12 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
   const addSlot = async () => {
     if (!draft || !selectedDate || !selectedDay) {
-      setFormError('Select a date before adding a slot.');
+      setFormError(SCHEDULE_VALIDATION.SELECT_DATE);
       return;
     }
 
     if (!selectedWorkingDay) {
-      setFormError('The doctor does not work on the selected day.');
+      setFormError(SCHEDULE_VALIDATION.NOT_WORKING_DAY);
       return;
     }
 
@@ -309,7 +306,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime) ||
       startTime >= endTime
     ) {
-      setFormError('Enter a valid start time and end time.');
+      setFormError(SCHEDULE_VALIDATION.INVALID_SLOT_TIME);
       return;
     }
 
@@ -324,15 +321,13 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     const workingEnd = toMinutes(selectedWorkingDay.endTime);
 
     if (start < workingStart || end > workingEnd) {
-      setFormError(
-        'The slot must be within the doctor’s working hours.',
-      );
+      setFormError(SCHEDULE_VALIDATION.OUTSIDE_WORKING_HOURS);
       return;
     }
 
     if (end - start !== draft.slotMinutes) {
       setFormError(
-        `Each slot must be exactly ${draft.slotMinutes} minutes long.`,
+        SCHEDULE_VALIDATION.SLOT_DURATION_MISMATCH(draft.slotMinutes),
       );
       return;
     }
@@ -345,7 +340,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     });
 
     if (overlaps) {
-      setFormError('This slot overlaps an existing slot.');
+      setFormError(SCHEDULE_VALIDATION.SLOT_OVERLAP);
       return;
     }
 
@@ -364,7 +359,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
       await loadSlots();
 
-      setSuccessMessage('Appointment slot added successfully.');
+      setSuccessMessage(SCHEDULE_SUCCESS.ADD_SLOT);
     } catch (err) {
       setFormError(getErrorMessage(err));
     } finally {
@@ -382,7 +377,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
       await removeSlotRepo(slotId);
       await loadSlots();
 
-      setSuccessMessage('Appointment slot removed successfully.');
+      setSuccessMessage(SCHEDULE_SUCCESS.REMOVE_SLOT);
     } catch (err) {
       setFormError(getErrorMessage(err));
     } finally {

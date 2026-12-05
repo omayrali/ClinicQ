@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 
 import type { Doctor } from '@/models/doctor.model';
 import type {
@@ -18,6 +19,8 @@ import {
   getSlots,
   removeSlot as removeSlotRepo,
 } from '@/data/repositories/slot.repo';
+
+import { getErrorMessage } from '@/utils/errors';
 
 const DAY_NAMES = [
   'Sunday',
@@ -48,11 +51,15 @@ function getNextDays(count: number) {
 }
 
 export function useManageDoctorScheduleViewModel(doctorId: string) {
+  const days = useMemo(() => getNextDays(14), []);
+
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [schedule, setSchedule] = useState<DoctorSchedule | null>(null);
   const [draft, setDraft] = useState<DoctorSchedule | null>(null);
 
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState(
+    () => days[0]?.date ?? '',
+  );
   const [slots, setSlots] = useState<Slot[]>([]);
 
   const [startTime, setStartTime] = useState('09:00');
@@ -67,8 +74,6 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const days = useMemo(() => getNextDays(14), []);
-
   const selectedDay = days.find(
     (day) => day.date === selectedDate,
   );
@@ -82,6 +87,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     draft !== null &&
     JSON.stringify(schedule) !== JSON.stringify(draft);
 
+  // Load the assigned doctor and their schedule.
   const loadSchedule = useCallback(async () => {
     try {
       setLoading(true);
@@ -94,6 +100,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
 
       setDoctor(doctorResult);
       setSchedule(scheduleResult);
+
       setDraft({
         ...scheduleResult,
         workingDays: scheduleResult.workingDays.map((day) => ({
@@ -101,13 +108,13 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
         })),
       });
     } catch (err) {
-      console.error('Failed to load doctor schedule:', err);
-      setError('Could not load the assigned doctor or their schedule.');
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, [doctorId]);
 
+  // Load slots for the selected date.
   const loadSlots = useCallback(async () => {
     if (!selectedDate) {
       setSlots([]);
@@ -121,38 +128,26 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
       const result = await getSlots(doctorId, selectedDate);
       setSlots(result);
     } catch (err) {
-      console.error('Failed to load slots:', err);
-      setError('Could not load appointment slots.');
+      setError(getErrorMessage(err));
     } finally {
       setSlotsLoading(false);
     }
   }, [doctorId, selectedDate]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
+  // Reload the schedule whenever the screen gains focus.
+  useFocusEffect(
+    useCallback(() => {
       void loadSchedule();
-    }, 0);
+    }, [loadSchedule]),
+  );
 
-    return () => clearTimeout(timer);
-  }, [loadSchedule]);
-
-useEffect(() => {
-  if (!selectedDate && days.length > 0) {
-    const timer = setTimeout(() => {
-      setSelectedDate(days[0].date);
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }
-}, [days, selectedDate]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
+  // Reload slots whenever the screen gains focus
+  // or the selected date changes while focused.
+  useFocusEffect(
+    useCallback(() => {
       void loadSlots();
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [loadSlots]);
+    }, [loadSlots]),
+  );
 
   const selectDate = (date: string) => {
     setSelectedDate(date);
@@ -249,7 +244,9 @@ useEffect(() => {
     );
 
     if (invalidDay) {
-      setFormError('Each working day must have a valid start and end time.');
+      setFormError(
+        'Each working day must have a valid start and end time.',
+      );
       return;
     }
 
@@ -277,8 +274,7 @@ useEffect(() => {
 
       setSuccessMessage('Doctor schedule updated successfully.');
     } catch (err) {
-      console.error('Failed to save doctor schedule:', err);
-      setError('Could not save the schedule. Please try again.');
+      setError(getErrorMessage(err));
     } finally {
       setSavingSchedule(false);
     }
@@ -328,7 +324,9 @@ useEffect(() => {
     const workingEnd = toMinutes(selectedWorkingDay.endTime);
 
     if (start < workingStart || end > workingEnd) {
-      setFormError('The slot must be within the doctor’s working hours.');
+      setFormError(
+        'The slot must be within the doctor’s working hours.',
+      );
       return;
     }
 
@@ -365,12 +363,10 @@ useEffect(() => {
       });
 
       await loadSlots();
+
       setSuccessMessage('Appointment slot added successfully.');
     } catch (err) {
-      console.error('Failed to add slot:', err);
-      setFormError(
-        err instanceof Error ? err.message : 'Could not add the slot.',
-      );
+      setFormError(getErrorMessage(err));
     } finally {
       setSavingSlot(false);
     }
@@ -388,10 +384,7 @@ useEffect(() => {
 
       setSuccessMessage('Appointment slot removed successfully.');
     } catch (err) {
-      console.error('Failed to remove slot:', err);
-      setFormError(
-        err instanceof Error ? err.message : 'Could not remove the slot.',
-      );
+      setFormError(getErrorMessage(err));
     } finally {
       setSavingSlot(false);
     }

@@ -8,16 +8,16 @@ import {
   getDoctorByClinicId,
   updateDoctor,
 } from '@/data/repositories/doctor.repo';
+import { DOCTOR_ERRORS } from '@/constants/error.constants';
+import { getErrorMessage } from '@/utils/errors';
 
 type EditableDoctorFields = Partial<Omit<Doctor, 'id' | 'clinicId'>>;
 
 function toDraft(doctor: Doctor): EditableDoctorFields {
   return {
     name: doctor.name,
-    gender: doctor.gender,
     specialty: doctor.specialty,
     bio: doctor.bio,
-    photoUrl: doctor.photoUrl,
     consultationFee: doctor.consultationFee,
     yearsOfExperience: doctor.yearsOfExperience,
     rating: doctor.rating,
@@ -51,10 +51,14 @@ export function useManageDoctorProfileViewModel() {
 
       setSelectedDoctor(result);
       setDraft(result ? toDraft(result) : {});
-    } catch {
+      
+      if (!result) {
+        setError(DOCTOR_ERRORS.NOT_FOUND);
+      }
+    } catch (err) {
       setSelectedDoctor(null);
       setDraft({});
-      setError('Could not load the doctor profile.');
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -89,7 +93,7 @@ export function useManageDoctorProfileViewModel() {
 
   const saveChanges = async () => {
     if (!selectedDoctor) {
-      setError('No doctor profile is available to update.');
+      setError(DOCTOR_ERRORS.NOT_FOUND);
       return;
     }
 
@@ -103,8 +107,8 @@ export function useManageDoctorProfileViewModel() {
       setSelectedDoctor(updatedDoctor);
       setDraft(toDraft(updatedDoctor));
       setSuccessMessage('Doctor profile updated successfully.');
-    } catch {
-      setError('Could not save the doctor profile. Please try again.');
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }

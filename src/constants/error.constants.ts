@@ -59,3 +59,12 @@ export const CALENDAR_ERRORS = {
   SIGN_IN_REQUIRED: "Sign in with Google to add this to your calendar",
   ADD_FAILED: "Could not add the appointment to your calendar",
 };
+
+export const STAFF_ERRORS = {
+  LOAD_DASHBOARD_FAILED: "Could not load dashboard information",
+  LOAD_SCHEDULE_FAILED: "Could not load the doctor schedule",
+  UPDATE_SCHEDULE_FAILED: "Could not update the doctor schedule",
+  LOAD_SLOTS_FAILED: "Could not load appointment slots",
+  ADD_SLOT_FAILED: "Could not add the appointment slot",
+  REMOVE_SLOT_FAILED: "Could not remove the appointment slot",
+};

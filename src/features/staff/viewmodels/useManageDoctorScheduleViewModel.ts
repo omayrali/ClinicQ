@@ -114,35 +114,37 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     }
   }, [doctorId]);
 
-  // Load slots for the selected date.
-  const loadSlots = useCallback(async () => {
-    if (!selectedDate) {
-      setSlots([]);
-      return;
-    }
+ 
+const loadSlots = useCallback(async (): Promise<boolean> => {
+  if (!selectedDate) {
+    setSlots([]);
+    return true;
+  }
 
-    try {
-      setSlotsLoading(true);
-      setError(null);
+  try {
+    setSlotsLoading(true);
 
-      const result = await getSlots(doctorId, selectedDate);
-      setSlots(result);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setSlotsLoading(false);
-    }
-  }, [doctorId, selectedDate]);
+    const result = await getSlots(doctorId, selectedDate);
+    setSlots(result);
 
-  // Reload the schedule whenever the screen gains focus.
+    return true;
+  } catch (err) {
+    setError(getErrorMessage(err));
+    return false;
+  } finally {
+    setSlotsLoading(false);
+  }
+}, [doctorId, selectedDate]);
+
+
+  
   useFocusEffect(
     useCallback(() => {
       void loadSchedule();
     }, [loadSchedule]),
   );
 
-  // Reload slots whenever the screen gains focus
-  // or the selected date changes while focused.
+  
   useFocusEffect(
     useCallback(() => {
       void loadSlots();
@@ -362,9 +364,11 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
         endTime,
       });
 
-      await loadSlots();
+    const slotsReloaded = await loadSlots();
 
-      setSuccessMessage('Appointment slot added successfully.');
+if (slotsReloaded) {
+  setSuccessMessage('Appointment slot added successfully.');
+}
     } catch (err) {
       setFormError(getErrorMessage(err));
     } finally {
@@ -380,9 +384,11 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
       setSuccessMessage(null);
 
       await removeSlotRepo(slotId);
-      await loadSlots();
+     const slotsReloaded = await loadSlots();
 
-      setSuccessMessage('Appointment slot removed successfully.');
+      if (slotsReloaded) {
+        setSuccessMessage('Appointment slot removed successfully.');
+      }
     } catch (err) {
       setFormError(getErrorMessage(err));
     } finally {

@@ -41,21 +41,21 @@ export default function ManageDoctorProfileScreen() {
     );
   }
 
-  if (doctors.length === 0 && !error) {
-    return (
-      <Screen>
-        <Header title="Manage Doctor Profile" />
-        <ScreenState
-          type="empty"
-          title="No doctors found"
-          message="There are no doctor profiles to manage yet."
-          icon="people-outline"
-          actionLabel="Refresh"
-          onAction={reload}
-        />
-      </Screen>
-    );
-  }
+ if (!selectedDoctor && !error) {
+  return (
+    <Screen>
+      <Header title="Manage Doctor Profile" />
+      <ScreenState
+        type="empty"
+        title="No doctor found"
+        message="Your clinic does not have a doctor profile to manage yet."
+        icon="people-outline"
+        actionLabel="Refresh"
+        onAction={reload}
+      />
+    </Screen>
+  );
+}
 
   return (
     <Screen scroll>

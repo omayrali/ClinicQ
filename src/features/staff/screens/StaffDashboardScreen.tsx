@@ -148,12 +148,11 @@ export default function StaffDashboardScreen() {
 
             <View className="gap-md">
               <KpiCard
-                title="Doctor Profiles Managed"
-                value={stats.doctorsManaged}
-
-                icon="people-outline"
-                color={colors.primary}
-              />
+                   title="Doctor Managed"
+                    value={stats.doctorsManaged}
+                    icon="person-outline"
+                    color={colors.primary}
+/>
 
               <KpiCard
                 title="Completed Appointments"

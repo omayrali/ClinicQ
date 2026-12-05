@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
@@ -8,16 +9,15 @@ import {
   updateDoctor,
 } from '@/data/repositories/doctor.repo';
 
-type EditableDoctorFields = Partial<
-  Omit<Doctor, 'id' | 'clinicId'>
->;
+type EditableDoctorFields = Partial<Omit<Doctor, 'id' | 'clinicId'>>;
 
 function toDraft(doctor: Doctor): EditableDoctorFields {
   return {
     name: doctor.name,
+    gender: doctor.gender,
     specialty: doctor.specialty,
     bio: doctor.bio,
-    photoKey: doctor.photoKey,
+    photoUrl: doctor.photoUrl,
     consultationFee: doctor.consultationFee,
     yearsOfExperience: doctor.yearsOfExperience,
     rating: doctor.rating,

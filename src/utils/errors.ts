@@ -7,6 +7,7 @@ import {
   GENERIC_ERRORS,
   LOCATION_ERRORS,
   SLOT_ERRORS,
+  STAFF_ERRORS,
 } from "@/constants/error.constants";
 
 export class RepositoryError extends Error {
@@ -96,5 +97,47 @@ export class CalendarTokenMissingError extends RepositoryError {
   constructor() {
     super(CALENDAR_ERRORS.SIGN_IN_REQUIRED);
     this.name = "CalendarTokenMissingError";
+  }
+}
+
+export class StaffDashboardLoadError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.LOAD_DASHBOARD_FAILED);
+    this.name = "StaffDashboardLoadError";
+  }
+}
+
+export class StaffScheduleLoadError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.LOAD_SCHEDULE_FAILED);
+    this.name = "StaffScheduleLoadError";
+  }
+}
+
+export class StaffScheduleUpdateError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.UPDATE_SCHEDULE_FAILED);
+    this.name = "StaffScheduleUpdateError";
+  }
+}
+
+export class StaffSlotsLoadError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.LOAD_SLOTS_FAILED);
+    this.name = "StaffSlotsLoadError";
+  }
+}
+
+export class StaffSlotAddError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.ADD_SLOT_FAILED);
+    this.name = "StaffSlotAddError";
+  }
+}
+
+export class StaffSlotRemoveError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.REMOVE_SLOT_FAILED);
+    this.name = "StaffSlotRemoveError";
   }
 }

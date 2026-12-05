@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { useSession } from '@/context/SessionContext';
-import { getDoctorByClinicId, getDoctors } from '@/data/repositories/doctor.repo';
+import { getDoctorByClinicId } from '@/data/repositories/doctor.repo';
 import { getClinicById } from '@/data/repositories/clinic.repo';
 import { getAllAppointments } from '@/data/repositories/appointment.repo';
+
 import type { Clinic } from '@/models/clinic.model';
 import type { Doctor } from '@/models/doctor.model';
 
@@ -23,6 +25,7 @@ const initialStats: DashboardStats = {
 export function useStaffDashboardViewModel() {
   const router = useRouter();
   const clinicId = useSession().user?.clinicId;
+
   const [stats, setStats] = useState<DashboardStats>(initialStats);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
   const [clinic, setClinic] = useState<Clinic | null>(null);
@@ -34,18 +37,25 @@ export function useStaffDashboardViewModel() {
       setLoading(true);
       setError(null);
 
-      const [doctors, appointments] = await Promise.all([
-        getDoctors(),
-        getAllAppointments(),
-      ]);
+      const appointmentsPromise = getAllAppointments();
+
+      let currentDoctor: Doctor | null = null;
+      let currentClinic: Clinic | null = null;
 
       if (clinicId) {
-        setDoctor(await getDoctorByClinicId(clinicId));
-        setClinic(await getClinicById(clinicId));
+        [currentDoctor, currentClinic] = await Promise.all([
+          getDoctorByClinicId(clinicId),
+          getClinicById(clinicId),
+        ]);
       }
 
+      const appointments = await appointmentsPromise;
+
+      setDoctor(currentDoctor);
+      setClinic(currentClinic);
+
       setStats({
-        doctorsManaged: doctors.length,
+        doctorsManaged: currentDoctor ? 1 : 0,
         completedAppointments: appointments.filter(
           (appointment) => appointment.status === 'completed',
         ).length,
@@ -53,8 +63,7 @@ export function useStaffDashboardViewModel() {
           (appointment) => appointment.status === 'upcoming',
         ).length,
       });
-    } catch (err) {
-      console.error('Failed to load dashboard:', err);
+    } catch {
       setError('Could not load dashboard data. Please try again.');
     } finally {
       setLoading(false);
@@ -65,16 +74,11 @@ export function useStaffDashboardViewModel() {
     router.navigate('/doctor-profile');
   }
 
-
-
-useEffect(() => {
-  const timer = setTimeout(() => {
-    void loadDashboard();
-  }, 0);
-
-  return () => clearTimeout(timer);
-}, [loadDashboard]);
-
+  useFocusEffect(
+    useCallback(() => {
+      void loadDashboard();
+    }, [loadDashboard]),
+  );
 
   return {
     stats,

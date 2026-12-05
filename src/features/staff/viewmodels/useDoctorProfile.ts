@@ -1,74 +1,70 @@
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 
-import { useCallback, useEffect, useState } from 'react';
-
+import { useSession } from '@/context/SessionContext';
 import type { Doctor } from '@/models/doctor.model';
-import { getDoctors, updateDoctor} from '@/data/repositories/doctor.repo';
+import {
+  getDoctorByClinicId,
+  updateDoctor,
+} from '@/data/repositories/doctor.repo';
 
-type EditableDoctorFields = Partial<Omit<Doctor, 'id' | 'clinicId'>>;
+type EditableDoctorFields = Partial<
+  Omit<Doctor, 'id' | 'clinicId'>
+>;
+
+function toDraft(doctor: Doctor): EditableDoctorFields {
+  return {
+    name: doctor.name,
+    specialty: doctor.specialty,
+    bio: doctor.bio,
+    photoKey: doctor.photoKey,
+    consultationFee: doctor.consultationFee,
+    yearsOfExperience: doctor.yearsOfExperience,
+    rating: doctor.rating,
+  };
+}
 
 export function useManageDoctorProfileViewModel() {
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(
-    null,
-  );
+  const clinicId = useSession().user?.clinicId;
+
+  const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
   const [draft, setDraft] = useState<EditableDoctorFields>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const selectedDoctor =
-    doctors.find((doctor) => doctor.id === selectedDoctorId) ?? null;
-
-  const loadDoctors = useCallback(async () => {
+  const loadDoctor = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       setSuccessMessage(null);
 
-      const result = await getDoctors();
+      if (!clinicId) {
+        setSelectedDoctor(null);
+        setDraft({});
+        setError('Your staff account is not assigned to a clinic.');
+        return;
+      }
 
-      setDoctors(result);
+      const result = await getDoctorByClinicId(clinicId);
 
-      setSelectedDoctorId((currentId) => {
-        const exists = result.some((doctor) => doctor.id === currentId);
-        return exists ? currentId : result[0]?.id ?? null;
-      });
-
-      const currentDoctor = result.find(
-        (doctor) => doctor.id === selectedDoctorId,
-      ) ?? result[0];
-
-      setDraft(currentDoctor ? { ...currentDoctor } : {});
-    } catch (err) {
-      console.error('Failed to load doctors:', err);
-      setError('Could not load doctor profiles.');
+      setSelectedDoctor(result);
+      setDraft(result ? toDraft(result) : {});
+    } catch {
+      setSelectedDoctor(null);
+      setDraft({});
+      setError('Could not load the doctor profile.');
     } finally {
       setLoading(false);
     }
-  }, [selectedDoctorId]);
+  }, [clinicId]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void loadDoctors();
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [loadDoctors]);
-
-  const selectDoctor = (doctorId: string) => {
-    const doctor = doctors.find((item) => item.id === doctorId);
-
-    if (!doctor) {
-      setError('Doctor profile not found.');
-      return;
-    }
-
-    setSelectedDoctorId(doctorId);
-    setDraft({ ...doctor });
-    setError(null);
-    setSuccessMessage(null);
-  };
+  useFocusEffect(
+    useCallback(() => {
+      void loadDoctor();
+    }, [loadDoctor]),
+  );
 
   const updateDraft = <K extends keyof EditableDoctorFields>(
     field: K,
@@ -86,14 +82,14 @@ export function useManageDoctorProfileViewModel() {
   const resetChanges = () => {
     if (!selectedDoctor) return;
 
-    setDraft({ ...selectedDoctor });
+    setDraft(toDraft(selectedDoctor));
     setError(null);
     setSuccessMessage(null);
   };
 
   const saveChanges = async () => {
     if (!selectedDoctor) {
-      setError('Select a doctor before saving.');
+      setError('No doctor profile is available to update.');
       return;
     }
 
@@ -102,48 +98,39 @@ export function useManageDoctorProfileViewModel() {
       setError(null);
       setSuccessMessage(null);
 
-      const updatedDoctor = await updateDoctor(
-        selectedDoctor.id,
-        draft,
-      );
+      const updatedDoctor = await updateDoctor(selectedDoctor.id, draft);
 
-      setDoctors((previous) =>
-        previous.map((doctor) =>
-          doctor.id === updatedDoctor.id ? updatedDoctor : doctor,
-        ),
-      );
-
-      setDraft({ ...updatedDoctor });
+      setSelectedDoctor(updatedDoctor);
+      setDraft(toDraft(updatedDoctor));
       setSuccessMessage('Doctor profile updated successfully.');
-    } catch (err) {
-      console.error('Failed to update doctor profile:', err);
+    } catch {
       setError('Could not save the doctor profile. Please try again.');
     } finally {
       setSaving(false);
     }
   };
 
+  const editableFields = Object.keys(draft) as Array<
+    keyof EditableDoctorFields
+  >;
+
   const hasChanges =
     selectedDoctor !== null &&
-    Object.keys(draft).some((key) => {
-      const field = key as keyof Doctor;
-      return draft[field as keyof EditableDoctorFields] !== selectedDoctor[field];
-    });
+    editableFields.some(
+      (field) => draft[field] !== selectedDoctor[field as keyof Doctor],
+    );
 
   return {
-    doctors,
     selectedDoctor,
-    selectedDoctorId,
     draft,
     loading,
     saving,
     error,
     successMessage,
     hasChanges,
-    selectDoctor,
     updateDraft,
     saveChanges,
     resetChanges,
-    reload: loadDoctors,
+    reload: loadDoctor,
   };
 }

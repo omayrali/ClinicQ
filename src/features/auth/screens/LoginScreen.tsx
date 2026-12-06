@@ -64,7 +64,9 @@ export function LoginScreen() {
         </Button>
 
         <View className="flex-row items-center justify-center">
-          <Text className="text-md text-subtext">Don't have an account?</Text>
+          <Text className="text-md text-subtext">
+            {"Don't have an account?"}
+          </Text>
           <Button variant="link" onPress={() => router.replace("/register")}>
             <Text>Sign up</Text>
           </Button>

@@ -33,12 +33,22 @@ const buttonLabels = {
 
 export function ForgotPasswordScreen() {
   const router = useRouter();
-  const { step, values, setValue, errors, loading, submit, sendCode, changeEmail } =
-    useForgotPassword();
+  const {
+    step,
+    values,
+    setValue,
+    errors,
+    loading,
+    submit,
+    sendCode,
+    changeEmail,
+  } = useForgotPassword();
 
   const header = headers[step];
   const subtitle =
-    step === "code" ? `${header.subtitle} ${values.email.trim()}` : header.subtitle;
+    step === "code"
+      ? `${header.subtitle} ${values.email.trim()}`
+      : header.subtitle;
 
   return (
     <Screen scroll>

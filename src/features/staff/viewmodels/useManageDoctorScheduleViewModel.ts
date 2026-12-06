@@ -16,7 +16,9 @@ import {
 } from '@/data/repositories/schedule.repo';
 import {
   addSlot as addSlotRepo,
+  addSlots,
   getSlots,
+  removeAvailableSlots,
   removeSlot as removeSlotRepo,
 } from '@/data/repositories/slot.repo';
 
@@ -26,6 +28,7 @@ import {
   STAFF_ERRORS,
 } from '@/constants/error.constants';
 import { getErrorMessage } from '@/utils/errors';
+import { generateSlots as generateSlotsFromSchedule } from './generateSlots';
 
 const DAY_NAMES = [
   'Sunday',
@@ -74,6 +77,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [savingSlot, setSavingSlot] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -367,6 +371,36 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     }
   };
 
+  const generateSlots = async () => {
+    if (!schedule) return;
+
+    if (hasScheduleChanges) {
+      setFormError(SCHEDULE_VALIDATION.SAVE_BEFORE_GENERATING);
+      return;
+    }
+
+    try {
+      setGenerating(true);
+      setError(null);
+      setFormError(null);
+      setSuccessMessage(null);
+
+      await removeAvailableSlots(
+        doctorId,
+        days[0].date,
+        days[days.length - 1].date,
+      );
+      const created = await addSlots(generateSlotsFromSchedule(schedule, days));
+      await loadSlots();
+
+      setSuccessMessage(SCHEDULE_SUCCESS.GENERATE_SLOTS(created));
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const removeSlot = async (slotId: string) => {
     try {
       setSavingSlot(true);
@@ -400,6 +434,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     slotsLoading,
     savingSchedule,
     savingSlot,
+    generating,
     error,
     formError,
     successMessage,
@@ -413,6 +448,7 @@ export function useManageDoctorScheduleViewModel(doctorId: string) {
     saveSchedule,
     resetSchedule,
     addSlot,
+    generateSlots,
     removeSlot,
     reloadSchedule: loadSchedule,
     reloadSlots: loadSlots,

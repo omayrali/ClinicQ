@@ -304,6 +304,19 @@ function ScheduleContent({ doctorId }: { doctorId: string }) {
               >
                 <Text>Discard Changes</Text>
               </Button>
+
+              <Button
+                variant="outline"
+                onPress={vm.generateSlots}
+                disabled={vm.generating || vm.savingSchedule}
+              >
+                <Text>{vm.generating ? 'Generating...' : 'Generate Slots'}</Text>
+              </Button>
+
+              <Text className="text-xs text-muted-foreground">
+                Replaces the free slots for the next 14 days with ones from
+                the saved schedule. Booked slots are not changed.
+              </Text>
             </View>
           </CardContent>
         </Card>

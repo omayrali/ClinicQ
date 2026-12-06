@@ -1,3 +1,4 @@
+import { LOCATION_ERRORS } from "@/constants/error.constants";
 import { useSession } from "@/context/SessionContext";
 import { getNearbyClinics } from "@/data/repositories/clinic.repo";
 import {
@@ -17,10 +18,10 @@ import {
   getLocationPermission,
   requestLocationPermission,
 } from "@/services/location.service";
-import { getErrorMessage } from "@/utils/errors";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Linking } from "react-native";
+import { toast } from "sonner-native";
 
 const NEARBY_LIMIT = 4;
 
@@ -41,24 +42,23 @@ export function useHome() {
   const [error, setError] = useState(false);
   const [nearbyDoctors, setNearbyDoctors] = useState<NearbyDoctor[]>([]);
   const [locationAllowed, setLocationAllowed] = useState(true);
-  const [nearbyError, setNearbyError] = useState("");
+  const [findingNearby, setFindingNearby] = useState(false);
 
-  const loadNearby = useCallback(async () => {
-    setNearbyError("");
-
+  const loadNearby = useCallback(async (): Promise<boolean> => {
     try {
       const permission = await getLocationPermission();
-      setLocationAllowed(permission.granted);
 
       if (!permission.granted) {
+        setLocationAllowed(false);
         setNearbyDoctors([]);
-        return;
+        return false;
       }
 
       const coordinates = await getCurrentCoordinates();
 
       if (!coordinates) {
-        return;
+        setLocationAllowed(false);
+        return false;
       }
 
       const clinics = (
@@ -75,8 +75,12 @@ export function useHome() {
           distanceKm: clinic.distanceKm,
         })),
       );
+      setLocationAllowed(true);
+      return true;
     } catch (e) {
-      setNearbyError(getErrorMessage(e));
+      console.warn("nearby clinics failed:", e);
+      setLocationAllowed(false);
+      return false;
     }
   }, []);
 
@@ -89,11 +93,15 @@ export function useHome() {
         return;
       }
 
-      if (await requestLocationPermission()) {
-        await loadNearby();
+      setFindingNearby(true);
+
+      if ((await requestLocationPermission()) && !(await loadNearby())) {
+        toast.error(LOCATION_ERRORS.UNAVAILABLE);
       }
-    } catch (e) {
-      setNearbyError(getErrorMessage(e));
+    } catch {
+      setLocationAllowed(false);
+    } finally {
+      setFindingNearby(false);
     }
   }
 
@@ -138,8 +146,8 @@ export function useHome() {
     unreadCount,
     nearbyDoctors,
     locationAllowed,
-    nearbyError,
-    showNearby: !locationAllowed || nearbyError !== "" || nearbyDoctors.length > 0,
+    findingNearby,
+    showNearby: !locationAllowed || nearbyDoctors.length > 0,
     enableLocation,
   };
 }

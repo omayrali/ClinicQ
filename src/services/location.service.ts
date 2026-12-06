@@ -42,7 +42,8 @@ export async function getCurrentCoordinates(): Promise<Coordinates | null> {
       latitude: position.coords.latitude,
       longitude: position.coords.longitude,
     };
-  } catch {
+  } catch (e) {
+    console.warn("location lookup failed:", e);
     throw new LocationUnavailableError();
   }
 }

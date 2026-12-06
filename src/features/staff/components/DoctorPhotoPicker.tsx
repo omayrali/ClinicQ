@@ -5,21 +5,23 @@ import { colors } from "@/theme/tokens";
 import { getDoctorPhotoSource } from "@/utils/doctorPhoto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 
 type DoctorPhotoPickerProps = {
   photoUrl?: string;
   gender?: Gender;
+  uploading: boolean;
   onChange: () => void;
 };
 
-export function DoctorPhotoPicker({ photoUrl, gender, onChange }: DoctorPhotoPickerProps) {
+export function DoctorPhotoPicker({ photoUrl, gender, uploading, onChange }: DoctorPhotoPickerProps) {
   return (
     <View className="items-center gap-md">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Change profile photo"
         onPress={onChange}
+        disabled={uploading}
         className="active:opacity-80"
       >
         <View className="h-28 w-28 overflow-hidden rounded-full border-2 border-border bg-secondary">
@@ -29,15 +31,20 @@ export function DoctorPhotoPicker({ photoUrl, gender, onChange }: DoctorPhotoPic
             contentFit="cover"
             contentPosition="top"
           />
+          {uploading && (
+            <View className="absolute inset-0 items-center justify-center bg-black/40">
+              <ActivityIndicator color="white" />
+            </View>
+          )}
         </View>
         <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-primary">
           <Ionicons name="camera" size={16} color={colors.surface} />
         </View>
       </Pressable>
 
-      <Button variant="outline" size="sm" onPress={onChange}>
+      <Button variant="outline" size="sm" disabled={uploading} onPress={onChange}>
         <Ionicons name="image-outline" size={16} color={colors.primary} />
-        <Text className="text-primary">Change photo</Text>
+        <Text className="text-primary">{uploading ? "Uploading..." : "Change photo"}</Text>
       </Button>
     </View>
   );

@@ -1,12 +1,14 @@
 
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 
 import { useSession } from '@/context/SessionContext';
 import type { Doctor } from '@/models/doctor.model';
 import {
   getDoctorByClinicId,
   updateDoctor,
+  uploadDoctorPhoto,
 } from '@/data/repositories/doctor.repo';
 import { DOCTOR_ERRORS } from '@/constants/error.constants';
 import { getErrorMessage } from '@/utils/errors';
@@ -31,6 +33,7 @@ export function useManageDoctorProfileViewModel() {
   const [draft, setDraft] = useState<EditableDoctorFields>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -114,6 +117,38 @@ export function useManageDoctorProfileViewModel() {
     }
   };
 
+  const changePhoto = async () => {
+    if (!selectedDoctor) return;
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (result.canceled) return;
+
+    try {
+      setUploadingPhoto(true);
+      setError(null);
+      setSuccessMessage(null);
+
+      const photoUrl = await uploadDoctorPhoto(
+        selectedDoctor.id,
+        result.assets[0].uri,
+      );
+      const updatedDoctor = await updateDoctor(selectedDoctor.id, { photoUrl });
+
+      setSelectedDoctor(updatedDoctor);
+      setSuccessMessage('Profile photo updated.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const editableFields = Object.keys(draft) as Array<
     keyof EditableDoctorFields
   >;
@@ -129,11 +164,13 @@ export function useManageDoctorProfileViewModel() {
     draft,
     loading,
     saving,
+    uploadingPhoto,
     error,
     successMessage,
     hasChanges,
     updateDraft,
     saveChanges,
+    changePhoto,
     resetChanges,
     reload: loadDoctor,
   };

@@ -2,7 +2,6 @@ import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ActivityIndicator, View } from "react-native";
 import { router } from "expo-router";
-import { toast } from "sonner-native";
 
 import { Header } from "@/components/ui/Header";
 import { Input } from "@/components/ui/Input";
@@ -55,11 +54,13 @@ export default function ManageDoctorProfileScreen() {
     draft,
     loading,
     saving,
+    uploadingPhoto,
     error,
     successMessage,
     hasChanges,
     updateDraft,
     saveChanges,
+    changePhoto,
     reload,
   } = useManageDoctorProfileViewModel();
 
@@ -112,7 +113,8 @@ export default function ManageDoctorProfileScreen() {
           <DoctorPhotoPicker
             photoUrl={selectedDoctor.photoUrl}
             gender={selectedDoctor.gender}
-            onChange={() => toast("Photo upload is not connected yet")}
+            uploading={uploadingPhoto}
+            onChange={() => void changePhoto()}
           />
           <View className="items-center gap-xs">
             <Text numberOfLines={1} className="font-inter-bold text-xl text-white">

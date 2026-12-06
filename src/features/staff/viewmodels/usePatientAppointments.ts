@@ -10,7 +10,7 @@ import {
   cancelAppointment,
   type StaffAppointment,
 } from '@/data/repositories/appointment.repo';
-import { createNotification } from '@/data/repositories/notification.repo';
+import { notifyAppointmentPatient } from '@/data/repositories/notification.repo';
 import {
   APPOINTMENT_ERRORS,
   NOTIFICATION_ERRORS,
@@ -102,19 +102,16 @@ export function usePatientAppointments() {
 
    
       try {
-        await createNotification({
-          userId: appointment.patientId,
-          appointmentId: appointment.id,
-          type: status === 'cancelled' ? 'cancellation' : 'general',
-          title:
-            status === 'cancelled'
-              ? 'Appointment cancelled'
-              : 'Appointment completed',
-          message:
-            status === 'cancelled'
-              ? 'Your appointment has been cancelled by the clinic.'
-              : 'Your appointment has been marked as completed.',
-        });
+        await notifyAppointmentPatient(
+          appointment.id,
+          status === 'cancelled' ? 'cancellation' : 'general',
+          status === 'cancelled'
+            ? 'Appointment cancelled'
+            : 'Appointment completed',
+          status === 'cancelled'
+            ? 'Your appointment has been cancelled by the clinic.'
+            : 'Your appointment has been marked as completed.',
+        );
       } catch {
         setNotificationWarning(NOTIFICATION_ERRORS.CREATE_FAILED);
       }

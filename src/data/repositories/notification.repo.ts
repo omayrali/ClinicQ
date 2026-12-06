@@ -88,3 +88,21 @@ export async function createNotification(
 
   return toNotification(data);
 }
+
+export async function notifyAppointmentPatient(
+  appointmentId: string,
+  type: NotificationType,
+  title: string,
+  message: string,
+): Promise<void> {
+  const { error } = await supabase.rpc("notify_appointment_patient", {
+    p_appointment_id: appointmentId,
+    p_type: type,
+    p_title: title,
+    p_message: message,
+  });
+
+  if (error) {
+    throw new RepositoryError(NOTIFICATION_ERRORS.CREATE_FAILED);
+  }
+}

@@ -26,7 +26,8 @@ const initialStats: DashboardStats = {
 
 export function useStaffDashboardViewModel() {
   const router = useRouter();
-  const clinicId = useSession().user?.clinicId;
+  const { user } = useSession();
+  const clinicId = user?.clinicId;
 
   const [stats, setStats] = useState<DashboardStats>(initialStats);
   const [doctor, setDoctor] = useState<Doctor | null>(null);
@@ -76,6 +77,19 @@ export function useStaffDashboardViewModel() {
     router.navigate('/doctor-profile');
   }
 
+  function openAppointments() {
+    router.navigate('/appointments');
+  }
+
+  function openSchedule() {
+    if (!doctor) return;
+
+    router.push({
+      pathname: '/(staff)/manage-doctor-schedule',
+      params: { doctorId: doctor.id },
+    });
+  }
+
   useFocusEffect(
     useCallback(() => {
       void loadDashboard();
@@ -83,10 +97,13 @@ export function useStaffDashboardViewModel() {
   );
 
   return {
+    userName: user?.name ?? '',
     stats,
     doctor,
     clinic,
     openDoctorProfile,
+    openAppointments,
+    openSchedule,
     loading,
     error,
     reload: loadDashboard,

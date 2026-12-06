@@ -83,7 +83,7 @@ export function StaffMenu() {
                 <MenuItem
                   icon="calendar-outline"
                   label="Appointments"
-                  onPress={() => goTo("/appointments")}
+                  onPress={() => goTo("/(staff)/(tabs)/appointments")}
                 />
                 <MenuItem
                   icon="person-outline"

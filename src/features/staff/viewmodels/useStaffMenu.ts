@@ -8,7 +8,7 @@ export function useStaffMenu() {
   const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
 
-  function goTo(path: "/dashboard" | "/appointments" | "/doctor-profile") {
+  function goTo(path: "/dashboard" | "/(staff)/(tabs)/appointments" | "/doctor-profile") {
     setOpen(false);
     router.navigate(path);
   }

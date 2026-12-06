@@ -40,7 +40,8 @@
         {
           "locationWhenInUsePermission": "ClinicQ uses your location to show the clinics closest to you."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

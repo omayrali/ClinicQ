@@ -5,8 +5,13 @@ import { Alert } from "react-native";
 
 export function useStaffMenu() {
   const router = useRouter();
-  const { signOut } = useSession();
+  const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
+
+  function goTo(path: "/dashboard" | "/appointments" | "/doctor-profile") {
+    setOpen(false);
+    router.navigate(path);
+  }
 
   function logout() {
     Alert.alert("Logout", "Are you sure you want to logout?", [
@@ -21,5 +26,12 @@ export function useStaffMenu() {
     router.replace("/");
   }
 
-  return { open, setOpen, logout };
+  return {
+    open,
+    setOpen,
+    userName: user?.name ?? "",
+    userEmail: user?.email ?? "",
+    goTo,
+    logout,
+  };
 }

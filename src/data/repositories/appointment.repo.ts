@@ -26,9 +26,10 @@ type AppointmentWithSlotRow = AppointmentRow & {
   };
 };
 
-type ProfileRow = {
+type PatientRow = {
   id: string;
   name: string;
+  phone: string;
 };
 
 type StaffSlotRow = {
@@ -40,6 +41,7 @@ type StaffSlotRow = {
 
 export interface StaffAppointment extends Appointment {
   patientName: string;
+  patientPhone: string;
   date: string;
   startTime: string;
   endTime: string;
@@ -167,17 +169,13 @@ export async function getStaffAppointments(): Promise<StaffAppointment[]> {
     return [];
   }
 
-  const patientIds = [...new Set(rows.map((row) => row.patient_id))];
   const slotIds = [...new Set(rows.map((row) => row.slot_id))];
 
   const [
     { data: profiles, error: profilesError },
     { data: slots, error: slotsError },
   ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, name")
-      .in("id", patientIds),
+    supabase.rpc("get_clinic_patients"),
 
     supabase
       .from("slots")
@@ -189,11 +187,8 @@ export async function getStaffAppointments(): Promise<StaffAppointment[]> {
     throw new RepositoryError(APPOINTMENT_ERRORS.LOAD_FAILED);
   }
 
-  const profileMap = new Map(
-    ((profiles ?? []) as ProfileRow[]).map((profile) => [
-      profile.id,
-      profile.name,
-    ]),
+  const patientMap = new Map(
+    ((profiles ?? []) as PatientRow[]).map((patient) => [patient.id, patient]),
   );
 
   const slotMap = new Map(
@@ -216,7 +211,8 @@ export async function getStaffAppointments(): Promise<StaffAppointment[]> {
       slotId: row.slot_id,
       status: row.status,
       createdAt: row.created_at,
-      patientName: profileMap.get(row.patient_id) ?? "Unknown patient",
+      patientName: patientMap.get(row.patient_id)?.name ?? "Unknown patient",
+      patientPhone: patientMap.get(row.patient_id)?.phone ?? "",
       date: slot.date,
       startTime: slot.start_time.slice(0, 5),
       endTime: slot.end_time.slice(0, 5),

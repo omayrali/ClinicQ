@@ -1,83 +1,62 @@
+import { View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Screen } from "@/components/ui/Screen";
+import { ScreenState } from "@/components/ui/ScreenState";
+import { Text } from "@/components/ui/text";
+import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
+import { QuickAction } from "@/features/staff/components/QuickAction";
+import { StaffMenu } from "@/features/staff/components/StaffMenu";
+import { StatTile } from "@/features/staff/components/StatTile";
+import { useStaffDashboardViewModel } from "@/features/staff/viewmodels/useStaffDashboardViewModel";
+import { colors } from "@/theme/tokens";
 
-import { Screen } from '@/components/ui/Screen';
-import { Header } from '@/components/ui/Header';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/Card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/button';
-import { ScreenState } from '@/components/ui/ScreenState';
-import { Text } from '@/components/ui/text';
+function getGreeting() {
+  const hour = new Date().getHours();
 
-import { colors } from '@/theme/tokens';
-import { getDoctorPhotoSource } from '@/utils/doctorPhoto';
-import { useStaffDashboardViewModel } from '@/features/staff/viewmodels/useStaffDashboardViewModel';
-
-
-
-type KpiCardProps = {
-  title: string;
-  value: number;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  color: string;
-};
-
-function KpiCard({
-  title,
-  value,
-  icon,
-  color,
-}: KpiCardProps) {
-  return (
-    <Card className="gap-md">
-      <CardHeader>
-        <View className="flex-row items-center justify-between gap-md">
-          <View className="flex-1 gap-xs">
-            <CardDescription>{title}</CardDescription>
-            <CardTitle className="text-3xl text-foreground">
-              {value.toLocaleString()}
-            </CardTitle>
-          </View>
-
-          <View
-            className="h-14 w-14 items-center justify-center rounded-xl"
-            style={{ backgroundColor: `${color}18` }}
-          >
-            <Ionicons name={icon} size={28} color={color} />
-          </View>
-        </View>
-      </CardHeader>
-    </Card>
-  );
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function StaffDashboardScreen() {
-  const { stats, doctor, clinic, openDoctorProfile, loading, error, reload } =
-    useStaffDashboardViewModel();
+  const {
+    userName,
+    stats,
+    doctor,
+    clinic,
+    openDoctorProfile,
+    openAppointments,
+    openSchedule,
+    loading,
+    error,
+    reload,
+  } = useStaffDashboardViewModel();
 
   return (
-    <Screen
-      scroll
-      header={<Header title="Dashboard" />}
-    >
-      <View className="gap-lg py-lg">
+    <Screen scroll edges={["top"]}>
+      <View className="gap-lg pt-md">
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-md">
+            <View className="h-12 w-12 items-center justify-center rounded-full bg-primary">
+              <Text className="font-inter-semibold text-lg text-white">
+                {userName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <View>
+              <Text className="text-sm text-muted">{getGreeting()}</Text>
+              <Text className="font-inter-bold text-xl">{userName.split(" ")[0]}</Text>
+            </View>
+          </View>
+          <StaffMenu />
+        </View>
 
         {loading ? (
-          <View className="min-h-48">
-            <ScreenState
-              type="loading"
-              message="Loading dashboard statistics..."
-            />
+          <View className="min-h-64">
+            <ScreenState type="loading" message="Loading dashboard..." />
           </View>
         ) : error ? (
-          <View className="min-h-48">
+          <View className="min-h-64">
             <ScreenState
               type="error"
               title="Dashboard unavailable"
@@ -89,85 +68,79 @@ export default function StaffDashboardScreen() {
         ) : (
           <>
             {doctor && (
-              <Card>
-                <CardContent className="gap-4">
-                  <View className="flex-row items-center gap-md">
-                    <Avatar alt={doctor.name} className="size-16">
-                      <AvatarImage
-                        source={getDoctorPhotoSource(doctor.photoUrl)}
-                      />
-                      <AvatarFallback className="bg-primary">
-                        <Text className="font-inter-bold text-xl text-primary-foreground">
-                          {doctor.name.replace('Dr. ', '')[0]}
-                        </Text>
-                      </AvatarFallback>
-                    </Avatar>
-                    <View className="flex-1 gap-xs">
-                      <CardTitle className="text-lg">{doctor.name}</CardTitle>
-                      <CardDescription>{doctor.specialty}</CardDescription>
-                      {clinic && (
-                        <View className="flex-row items-center gap-xs">
-                          <Ionicons name="location-outline" size={14} color={colors.muted} />
-                          <Text numberOfLines={1} className="flex-1 text-sm text-muted">
-                            {clinic.name}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
+              <View className="gap-md rounded-md bg-primary p-lg">
+                <Text className="text-sm text-white/80">Your doctor</Text>
 
-                  <View className="flex-row rounded-sm bg-secondary py-sm">
-                    <View className="flex-1 items-center">
-                      <Text className="font-inter-semibold text-md">
-                        {doctor.rating ?? '-'}
-                      </Text>
-                      <Text className="text-sm text-muted">Rating</Text>
-                    </View>
-                    <View className="flex-1 items-center">
-                      <Text className="font-inter-semibold text-md">
-                        {doctor.yearsOfExperience} yrs
-                      </Text>
-                      <Text className="text-sm text-muted">Experience</Text>
-                    </View>
-                    <View className="flex-1 items-center">
-                      <Text className="font-inter-semibold text-md">
-                        {doctor.consultationFee} EGP
-                      </Text>
-                      <Text className="text-sm text-muted">Fee</Text>
-                    </View>
+                <View className="flex-row items-center gap-md">
+                  <DoctorPhoto doctor={doctor} className="h-16 w-16 rounded-full" />
+                  <View className="flex-1 gap-xs">
+                    <Text className="font-inter-bold text-xl text-white">{doctor.name}</Text>
+                    <Text className="text-md text-white/80">{doctor.specialty}</Text>
                   </View>
+                </View>
 
-                  <Button variant="outline" className="h-12" onPress={openDoctorProfile}>
-                    <Ionicons name="create-outline" size={18} color={colors.primary} />
-                    <Text className="font-inter-medium text-primary">
-                      Edit Doctor Profile
+                <View className="flex-row rounded-sm bg-white/15 py-md">
+                  <View className="flex-1 items-center">
+                    <Text className="font-inter-semibold text-md text-white">
+                      {doctor.rating ?? "-"}
                     </Text>
-                  </Button>
-                </CardContent>
-              </Card>
+                    <Text className="text-sm text-white/80">Rating</Text>
+                  </View>
+                  <View className="flex-1 items-center">
+                    <Text className="font-inter-semibold text-md text-white">
+                      {doctor.yearsOfExperience} yrs
+                    </Text>
+                    <Text className="text-sm text-white/80">Experience</Text>
+                  </View>
+                  <View className="flex-1 items-center">
+                    <Text className="font-inter-semibold text-md text-white">
+                      {doctor.consultationFee} EGP
+                    </Text>
+                    <Text className="text-sm text-white/80">Fee</Text>
+                  </View>
+                </View>
+
+                {clinic && (
+                  <View className="flex-row items-center gap-sm">
+                    <Ionicons name="location-outline" size={16} color="white" />
+                    <Text numberOfLines={1} className="flex-1 text-md text-white/80">
+                      {clinic.name}
+                    </Text>
+                  </View>
+                )}
+              </View>
             )}
 
-            <View className="gap-md">
-              <KpiCard
-                   title="Doctor Managed"
-                    value={stats.doctorsManaged}
-                    icon="person-outline"
-                    color={colors.primary}
-/>
+            <View className="gap-sm">
+              <Text className="font-inter-semibold text-lg">Appointments</Text>
+              <View className="flex-row gap-md">
+                <StatTile
+                  label="Upcoming"
+                  value={stats.upcomingAppointments}
+                  icon="calendar-outline"
+                  color={colors.primary}
+                />
+                <StatTile
+                  label="Completed"
+                  value={stats.completedAppointments}
+                  icon="checkmark-circle-outline"
+                  color={colors.success}
+                />
+              </View>
+            </View>
 
-              <KpiCard
-                title="Completed Appointments"
-                value={stats.completedAppointments}
-                icon="checkmark-circle-outline"
-                color={colors.success}
-              />
-
-              <KpiCard
-                title="Upcoming Appointments"
-                value={stats.upcomingAppointments}
-                icon="calendar-outline"
-                color={colors.primaryDark}
-              />
+            <View className="gap-sm">
+              <Text className="font-inter-semibold text-lg">Quick actions</Text>
+              <View className="flex-row gap-md">
+                <QuickAction icon="people-outline" label="Bookings" onPress={openAppointments} />
+                <QuickAction
+                  icon="time-outline"
+                  label="Schedule"
+                  onPress={openSchedule}
+                  disabled={!doctor}
+                />
+                <QuickAction icon="create-outline" label="Profile" onPress={openDoctorProfile} />
+              </View>
             </View>
           </>
         )}

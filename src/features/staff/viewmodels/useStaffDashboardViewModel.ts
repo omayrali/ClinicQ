@@ -78,7 +78,7 @@ export function useStaffDashboardViewModel() {
   }
 
   function openAppointments() {
-    router.navigate('/appointments');
+    router.navigate('/(staff)/(tabs)/appointments');
   }
 
   function openSchedule() {

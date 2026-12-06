@@ -132,7 +132,7 @@ export default function StaffDashboardScreen() {
             <View className="gap-sm">
               <Text className="font-inter-semibold text-lg">Quick actions</Text>
               <View className="flex-row gap-md">
-                <QuickAction icon="people-outline" label="Bookings" onPress={openAppointments} />
+                <QuickAction icon="people-outline" label="Appointments" onPress={openAppointments} />
                 <QuickAction
                   icon="time-outline"
                   label="Schedule"

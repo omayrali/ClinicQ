@@ -15,6 +15,7 @@ export const DOCTOR_ERRORS = {
   LOAD_FAILED: "Could not load doctors",
   NOT_FOUND: "Doctor not found",
   UPDATE_FAILED: "Could not update the doctor profile",
+  PHOTO_UPLOAD_FAILED: "Could not upload the photo. Please try again.",
 };
 
 export const CLINIC_ERRORS = {

@@ -107,3 +107,30 @@ export async function updateDoctor(
 
   return toDoctor(data);
 }
+
+export async function uploadDoctorPhoto(
+  doctorId: string,
+  imageUri: string,
+): Promise<string> {
+  try {
+    const response = await fetch(imageUri);
+    const buffer = await response.arrayBuffer();
+    const path = `${doctorId}/photo.jpg`;
+
+    const { error } = await supabase.storage
+      .from("doctor-images")
+      .upload(path, buffer, { contentType: "image/jpeg", upsert: true });
+
+    if (error) {
+      console.warn("photo upload error:", error);
+      throw new RepositoryError(DOCTOR_ERRORS.PHOTO_UPLOAD_FAILED);
+    }
+
+    const { data } = supabase.storage.from("doctor-images").getPublicUrl(path);
+
+    return `${data.publicUrl}?v=${Date.now()}`;
+  } catch (error) {
+    console.warn("photo upload failed:", error);
+    throw new RepositoryError(DOCTOR_ERRORS.PHOTO_UPLOAD_FAILED);
+  }
+}

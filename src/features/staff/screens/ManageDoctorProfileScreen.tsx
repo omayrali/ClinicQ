@@ -1,280 +1,232 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Screen } from '@/components/ui/Screen';
-import { Header } from '@/components/ui/Header';
-import {Card, CardContent,CardHeader, CardTitle} from '@/components/ui/Card';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-import { ScreenState } from '@/components/ui/ScreenState';
-import { colors } from '@/theme/tokens';
-import { useManageDoctorProfileViewModel } from '../viewmodels/useDoctorProfile';
-import { router } from 'expo-router';
+import { useState } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { ActivityIndicator, View } from "react-native";
+import { router } from "expo-router";
+import { toast } from "sonner-native";
+
+import { Header } from "@/components/ui/Header";
+import { Input } from "@/components/ui/Input";
+import { Screen } from "@/components/ui/Screen";
+import { ScreenState } from "@/components/ui/ScreenState";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
+import { ActionRow } from "@/features/staff/components/ActionRow";
+import { DoctorPhotoPicker } from "@/features/staff/components/DoctorPhotoPicker";
+import { Notice } from "@/features/staff/components/Notice";
+import { StaffMenu } from "@/features/staff/components/StaffMenu";
+import { colors } from "@/theme/tokens";
+
+import { useManageDoctorProfileViewModel } from "../viewmodels/useDoctorProfile";
+
+type FieldProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+function Field({ label, children }: FieldProps) {
+  return (
+    <View className="flex-1 gap-xs">
+      <Text className="text-md font-inter-medium text-subtext">{label}</Text>
+      {children}
+    </View>
+  );
+}
+
+function SectionTitle({
+  icon,
+  title,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  title: string;
+}) {
+  return (
+    <View className="flex-row items-center gap-sm">
+      <View className="h-9 w-9 items-center justify-center rounded-md bg-accent">
+        <Ionicons name={icon} size={18} color={colors.primary} />
+      </View>
+      <Text className="font-inter-semibold text-lg">{title}</Text>
+    </View>
+  );
+}
 
 export default function ManageDoctorProfileScreen() {
- const {
-  selectedDoctor,
-  draft,
-  loading,
-  saving,
-  error,
-  successMessage,
-  hasChanges,
-  updateDraft,
-  saveChanges,
-  reload,
-} = useManageDoctorProfileViewModel();
+  const {
+    selectedDoctor,
+    draft,
+    loading,
+    saving,
+    error,
+    successMessage,
+    hasChanges,
+    updateDraft,
+    saveChanges,
+    reload,
+  } = useManageDoctorProfileViewModel();
 
-  const [feeInput, setFeeInput] = useState('');
-  const [experienceInput, setExperienceInput] = useState('');
+  const [feeInput, setFeeInput] = useState("");
+  const [experienceInput, setExperienceInput] = useState("");
+
+  const header = <Header title="Doctor Profile" showBack={false} right={<StaffMenu />} />;
 
   if (loading) {
     return (
-      <Screen>
-        <Header title="Manage Doctor Profile" />
+      <Screen header={header}>
+        <ScreenState type="loading" message="Loading doctor profile..." />
+      </Screen>
+    );
+  }
+
+  if (!selectedDoctor) {
+    return (
+      <Screen header={header}>
         <ScreenState
-          type="loading"
-          message="Loading doctor profiles..."
+          type={error ? "error" : "empty"}
+          title={error ? "Unable to load profile" : "No doctor found"}
+          message={error ?? "Your clinic does not have a doctor profile to manage yet."}
+          icon="people-outline"
+          actionLabel="Refresh"
+          onAction={reload}
         />
       </Screen>
     );
   }
 
- if (!selectedDoctor && !error) {
-  return (
-    <Screen>
-      <Header title="Manage Doctor Profile" />
-      <ScreenState
-        type="empty"
-        title="No doctor found"
-        message="Your clinic does not have a doctor profile to manage yet."
-        icon="people-outline"
-        actionLabel="Refresh"
-        onAction={reload}
-      />
-    </Screen>
+  const footer = (
+    <Button
+      className="h-12"
+      disabled={!hasChanges || saving}
+      onPress={() => void saveChanges()}
+    >
+      {saving ? (
+        <ActivityIndicator size="small" color={colors.surface} />
+      ) : (
+        <Text className="font-inter-semibold">Save changes</Text>
+      )}
+    </Button>
   );
-}
 
   return (
-    <Screen scroll>
-      <Header title="Manage Doctor Profile" />
-
-      <View className="mb-5 mt-3">
-        <Text className="text-2xl font-bold text-foreground">
-          Doctor Profile
-        </Text>
-      </View>
-
-      {error && (
-        <View className="mb-4 rounded-xl border border-destructive p-3">
-          <Text className="text-sm text-destructive">{error}</Text>
+    <Screen scroll header={header} footer={footer}>
+      <View className="gap-lg pt-lg">
+        <View className="items-center gap-md rounded-md bg-primary px-lg py-lg">
+          <DoctorPhotoPicker
+            photoUrl={selectedDoctor.photoUrl}
+            gender={selectedDoctor.gender}
+            onChange={() => toast("Photo upload is not connected yet")}
+          />
+          <View className="items-center gap-xs">
+            <Text numberOfLines={1} className="font-inter-bold text-xl text-white">
+              {draft.name || selectedDoctor.name}
+            </Text>
+            <Text numberOfLines={1} className="text-md text-white/80">
+              {draft.specialty || selectedDoctor.specialty}
+            </Text>
+          </View>
+          {selectedDoctor.rating !== undefined && (
+            <View className="flex-row items-center gap-xs rounded-pill bg-white/20 px-md py-xs">
+              <Ionicons name="star" size={14} color="white" />
+              <Text className="text-md font-inter-semibold text-white">
+                {selectedDoctor.rating}
+              </Text>
+            </View>
+          )}
         </View>
-      )}
 
-      {successMessage && (
-        <View className="mb-4 rounded-xl border border-border bg-accent p-3">
-          <Text className="text-sm text-accent-foreground">
-            {successMessage}
-          </Text>
+        {error && <Notice type="error" message={error} />}
+        {successMessage && <Notice type="success" message={successMessage} />}
+
+        <View className="gap-md rounded-xl border border-border bg-surface p-md">
+          <SectionTitle icon="person-outline" title="Basic information" />
+
+          <View className="flex-row">
+            <Field label="Full name">
+              <Input
+                value={draft.name ?? ""}
+                onChangeText={(value) => updateDraft("name", value)}
+                placeholder="Doctor's name"
+                className="h-12"
+              />
+            </Field>
+          </View>
+
+          <View className="flex-row">
+            <Field label="Specialty">
+              <Input
+                value={draft.specialty ?? ""}
+                onChangeText={(value) => updateDraft("specialty", value)}
+                placeholder="Medical specialty"
+                className="h-12"
+              />
+            </Field>
+          </View>
+
+          <View className="flex-row">
+            <Field label="Bio">
+              <Input
+                value={draft.bio ?? ""}
+                onChangeText={(value) => updateDraft("bio", value)}
+                placeholder="Short professional biography"
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                className="h-28 py-sm"
+              />
+            </Field>
+          </View>
         </View>
-      )}
-      {selectedDoctor && (
-        <Card className="mb-5">
-          <CardHeader>
-            <CardTitle>Edit Doctor Information</CardTitle>
-          </CardHeader>
 
-          <CardContent>
-            <View className="gap-4">
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Full Name
-                </Text>
-                <Input
-                  value={String(draft.name ?? '')}
-                  onChangeText={(value) => updateDraft('name', value)}
-                  placeholder="Enter doctor's name"
-                />
-              </View>
+        <View className="gap-md rounded-xl border border-border bg-surface p-md">
+          <SectionTitle icon="briefcase-outline" title="Practice details" />
 
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Specialty
-                </Text>
-                <Input
-                  value={String(draft.specialty ?? '')}
-                  onChangeText={(value) => updateDraft('specialty', value)}
-                  placeholder="Enter medical specialty"
-                />
-              </View>
-
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Bio
-                </Text>
-                <Input
-                  value={String(draft.bio ?? '')}
-                  onChangeText={(value) => updateDraft('bio', value)}
-                  placeholder="Enter professional biography"
-                  multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
-                  className="min-h-24"
-                />
-              </View>
-
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Consultation Fee
-                </Text>
-                <Input
-                  value={
-                    feeInput !== ''
-                      ? feeInput
-                      : String(draft.consultationFee ?? '')
+          <View className="flex-row gap-md">
+            <Field label="Fee (EGP)">
+              <Input
+                value={feeInput !== "" ? feeInput : String(draft.consultationFee ?? "")}
+                onChangeText={(value) => {
+                  setFeeInput(value);
+                  const parsed = Number(value);
+                  if (value.trim() !== "" && Number.isFinite(parsed)) {
+                    updateDraft("consultationFee", parsed);
                   }
-                  onChangeText={(value) => {
-                    setFeeInput(value);
-                    const parsed = Number(value);
-                    if (value.trim() !== '' && Number.isFinite(parsed)) {
-                      updateDraft('consultationFee', parsed);
-                    }
-                  }}
-                  onBlur={() => {
-                    if (feeInput.trim() !== '') {
-                      const parsed = Number(feeInput);
-                      if (Number.isFinite(parsed)) {
-                        updateDraft('consultationFee', parsed);
-                      }
-                    }
-                  }}
-                  placeholder="Enter consultation fee"
-                  keyboardType="decimal-pad"
-                />
-              </View>
+                }}
+                placeholder="300"
+                keyboardType="decimal-pad"
+                className="h-12"
+              />
+            </Field>
 
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Years of Experience
-                </Text>
-                <Input
-                  value={
-                    experienceInput !== ''
-                      ? experienceInput
-                      : String(draft.yearsOfExperience ?? '')
+            <Field label="Experience (years)">
+              <Input
+                value={
+                  experienceInput !== "" ? experienceInput : String(draft.yearsOfExperience ?? "")
+                }
+                onChangeText={(value) => {
+                  setExperienceInput(value);
+                  const parsed = Number(value);
+                  if (value.trim() !== "" && Number.isInteger(parsed)) {
+                    updateDraft("yearsOfExperience", parsed);
                   }
-                  onChangeText={(value) => {
-                    setExperienceInput(value);
-                    const parsed = Number(value);
-                    if (
-                      value.trim() !== '' &&
-                      Number.isInteger(parsed)
-                    ) {
-                      updateDraft('yearsOfExperience', parsed);
-                    }
-                  }}
-                  onBlur={() => {
-                    if (experienceInput.trim() !== '') {
-                      const parsed = Number(experienceInput);
-                      if (Number.isInteger(parsed)) {
-                        updateDraft('yearsOfExperience', parsed);
-                      }
-                    }
-                  }}
-                  placeholder="Enter years of experience"
-                  keyboardType="number-pad"
-                />
-              </View>
+                }}
+                placeholder="10"
+                keyboardType="number-pad"
+                className="h-12"
+              />
+            </Field>
+          </View>
+        </View>
 
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Profile Photo URL (optional)
-                </Text>
-                <Input
-                  value={draft.photoUrl ?? ''}
-                  onChangeText={(value) =>
-                    updateDraft(
-                      'photoUrl',
-                      value.trim() === '' ? undefined : value.trim(),
-                    )
-                  }
-                  placeholder="Enter photo URL"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              </View>
-
-              <View>
-                <Text className="mb-2 text-sm font-medium text-foreground">
-                  Rating
-                </Text>
-                <Input
-                  value={
-                    draft.rating === undefined
-                      ? ''
-                      : String(draft.rating)
-                  }
-                  onChangeText={(value) => {
-                    const parsed = Number(value);
-                    updateDraft(
-                      'rating',
-                      value.trim() === '' || !Number.isFinite(parsed)
-                        ? undefined
-                        : parsed,
-                    );
-                  }}
-                  placeholder="Enter rating (optional)"
-                  keyboardType="decimal-pad"
-                />
-              </View>
-
-          <View className="mt-2 gap-3">
-  <Button
-    onPress={() => void saveChanges()}
-    disabled={!hasChanges || saving}
-  >
-    {saving ? (
-      <Text>Saving...</Text>
-    ) : (
-      <>
-        <Ionicons
-          name="save-outline"
-          size={18}
-          color={colors.surface}
+        <ActionRow
+          icon="time-outline"
+          title="Manage schedule"
+          hint="Working hours and appointment slots"
+          onPress={() =>
+            router.push({
+              pathname: "/(staff)/manage-doctor-schedule",
+              params: { doctorId: selectedDoctor.id },
+            })
+          }
         />
-        <Text className="ml-2">Save Changes</Text>
-      </>
-    )}
-  </Button>
-
-  <Button
-    variant="outline"
-    onPress={() => {
-      if (!selectedDoctor) return;
-
-      router.push({
-        pathname: '/(staff)/manage-doctor-schedule',
-        params: {
-          doctorId: selectedDoctor.id,
-        },
-      });
-    }}
-    disabled={!selectedDoctor}
-  >
-    <Ionicons
-      name="calendar-outline"
-      size={18}
-      color={colors.primary}
-    />
-    <Text className="ml-2">Manage Schedule</Text>
-  </Button>
-  </View>
-  </View>
-          </CardContent>
-        </Card>
-      )}
+      </View>
     </Screen>
   );
 }

@@ -47,7 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   function signOut() {
     setUser(null);
     SecureStore.deleteItemAsync(STORAGE_KEY).catch(() => {});
-    logout().catch((error) => console.warn("Sign out failed", error));
+    logout().catch(() => {});
   }
 
   const value: SessionContextValue = { user, isLoading, signIn, signOut };

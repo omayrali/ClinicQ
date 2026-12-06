@@ -140,9 +140,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
           type: "reschedule",
           title,
           message,
-        }).catch((notificationError) =>
-          console.warn("Reschedule notification failed", notificationError),
-        );
+        }).catch(() => {});
 
         showNow(title, message)
           .then(() => cancelReminder(appointmentId))
@@ -154,9 +152,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
               doctor.name,
             ),
           )
-          .catch((deviceError) =>
-            console.warn("Device notification failed", deviceError),
-          );
+          .catch(() => {});
 
         const appointment = await getAppointmentById(appointmentId);
         setBooked({ appointment, slot: selectedSlot });
@@ -182,9 +178,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
         type: "confirmation",
         title,
         message,
-      }).catch((notificationError) =>
-        console.warn("Booking notification failed", notificationError),
-      );
+      }).catch(() => {});
 
       showNow(title, message)
         .then(() =>
@@ -195,9 +189,7 @@ export function useBooking(doctorId: string, appointmentId?: string) {
             doctor.name,
           ),
         )
-        .catch((deviceError) =>
-          console.warn("Device notification failed", deviceError),
-        );
+        .catch(() => {});
 
       setBooked({ appointment, slot: selectedSlot });
     } catch (e) {

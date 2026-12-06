@@ -38,9 +38,7 @@ function RootNavigator() {
       try {
         await requestNotificationPermission();
         await requestLocationPermission();
-      } catch (error) {
-        console.warn("Permission request failed", error);
-      }
+      } catch {}
     }
 
     askPermissions();

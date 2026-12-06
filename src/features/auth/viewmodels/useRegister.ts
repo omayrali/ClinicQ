@@ -60,9 +60,7 @@ export function useRegister() {
         type: "general",
         title: "Welcome to ClinicQ",
         message: "Browse doctors and book your first appointment.",
-      }).catch((notificationError) =>
-        console.warn("Welcome notification failed", notificationError),
-      );
+      }).catch(() => {});
       router.replace("/");
     } catch (error) {
       if (error instanceof EmailTakenError) {

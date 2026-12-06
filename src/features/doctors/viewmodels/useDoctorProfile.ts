@@ -26,7 +26,11 @@ export function useDoctorProfile(doctorId: string) {
   }, [doctorId]);
 
   function openDirections() {
-    if (!clinic || clinic.latitude === undefined || clinic.longitude === undefined) {
+    if (
+      !clinic ||
+      clinic.latitude === undefined ||
+      clinic.longitude === undefined
+    ) {
       return;
     }
 

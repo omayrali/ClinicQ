@@ -1,16 +1,17 @@
 import { useLocalSearchParams, router } from "expo-router";
+import { useEffect } from "react";
+import { toast } from "sonner-native";
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { DayPill } from "@/components/ui/DayPill";
 import { Header } from "@/components/ui/Header";
-import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenState } from "@/components/ui/ScreenState";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { DoctorPhoto } from "@/features/doctors/components/DoctorPhoto";
-import { Notice } from "@/features/staff/components/Notice";
+import { TimeField } from "@/features/staff/components/TimeField";
 import { useManageDoctorScheduleViewModel } from "@/features/staff/viewmodels/useManageDoctorScheduleViewModel";
 import { colors } from "@/theme/tokens";
 
@@ -80,6 +81,19 @@ export default function ManageDoctorScheduleScreen() {
 
 function ScheduleContent({ doctorId }: { doctorId: string }) {
   const vm = useManageDoctorScheduleViewModel(doctorId);
+  const message = vm.error ?? vm.formError ?? vm.successMessage;
+  const isError = Boolean(vm.error || vm.formError);
+
+  useEffect(() => {
+    if (!message || !vm.doctor) return;
+
+    if (isError) {
+      toast.error(message);
+    } else {
+      toast.success(message);
+    }
+  }, [message, isError, vm.doctor]);
+
   const header = <Header title="Manage Schedule" showBack />;
 
   if (vm.loading) {
@@ -120,9 +134,6 @@ function ScheduleContent({ doctorId }: { doctorId: string }) {
 
   const draft = vm.draft;
   const workingDays = draft.workingDays;
-  const message = vm.error ?? vm.formError ?? vm.successMessage;
-  const isError = Boolean(vm.error || vm.formError);
-
   const footer = (
     <View className="flex-row gap-sm">
       <Button
@@ -157,8 +168,6 @@ function ScheduleContent({ doctorId }: { doctorId: string }) {
             <Text className="text-md text-muted">{vm.doctor.specialty}</Text>
           </View>
         </View>
-
-        {message && <Notice type={isError ? "error" : "success"} message={message} />}
 
         <Section title="Weekly schedule" hint="Set the working days, hours and appointment length.">
           <View className="gap-xs">
@@ -218,31 +227,22 @@ function ScheduleContent({ doctorId }: { doctorId: string }) {
               return (
                 <View key={day.value} className="flex-row items-center gap-sm">
                   <Text className="w-24 font-inter-medium">{day.full}</Text>
-                  <Input
+                  <TimeField
                     value={workingDay.startTime}
-                    onChangeText={(value) => vm.updateWorkingDay(day.value, { startTime: value })}
-                    placeholder="09:00"
-                    accessibilityLabel={`${day.full} start time`}
-                    maxLength={5}
-                    className="h-11 flex-1 text-center"
+                    onChange={(time) => vm.updateWorkingDay(day.value, { startTime: time })}
+                    label={`${day.full} start time`}
                   />
                   <Text className="text-muted">to</Text>
-                  <Input
+                  <TimeField
                     value={workingDay.endTime}
-                    onChangeText={(value) => vm.updateWorkingDay(day.value, { endTime: value })}
-                    placeholder="17:00"
-                    accessibilityLabel={`${day.full} end time`}
-                    maxLength={5}
-                    className="h-11 flex-1 text-center"
+                    onChange={(time) => vm.updateWorkingDay(day.value, { endTime: time })}
+                    label={`${day.full} end time`}
                   />
                 </View>
               );
             },
           )}
 
-          {workingDays.length > 0 && (
-            <Text className="text-sm text-muted">Use 24-hour time, for example 09:00 or 17:30.</Text>
-          )}
         </Section>
 
         <Section
@@ -351,22 +351,16 @@ function ScheduleContent({ doctorId }: { doctorId: string }) {
 
         <Section title="Add a slot" hint="Adds one extra slot to the selected date.">
           <View className="flex-row items-center gap-sm">
-            <Input
+            <TimeField
               value={vm.startTime}
-              onChangeText={vm.setStartTime}
-              placeholder="09:00"
-              accessibilityLabel="New slot start time"
-              maxLength={5}
-              className="h-12 flex-1 text-center"
+              onChange={vm.setStartTime}
+              label="New slot start time"
             />
             <Text className="text-muted">to</Text>
-            <Input
+            <TimeField
               value={vm.endTime}
-              onChangeText={vm.setEndTime}
-              placeholder="09:30"
-              accessibilityLabel="New slot end time"
-              maxLength={5}
-              className="h-12 flex-1 text-center"
+              onChange={vm.setEndTime}
+              label="New slot end time"
             />
           </View>
           <Button

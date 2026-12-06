@@ -122,15 +122,13 @@ export async function uploadDoctorPhoto(
       .upload(path, buffer, { contentType: "image/jpeg", upsert: true });
 
     if (error) {
-      console.warn("photo upload error:", error);
       throw new RepositoryError(DOCTOR_ERRORS.PHOTO_UPLOAD_FAILED);
     }
 
     const { data } = supabase.storage.from("doctor-images").getPublicUrl(path);
 
     return `${data.publicUrl}?v=${Date.now()}`;
-  } catch (error) {
-    console.warn("photo upload failed:", error);
+  } catch {
     throw new RepositoryError(DOCTOR_ERRORS.PHOTO_UPLOAD_FAILED);
   }
 }

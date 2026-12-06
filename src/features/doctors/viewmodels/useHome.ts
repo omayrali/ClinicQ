@@ -77,8 +77,7 @@ export function useHome() {
       );
       setLocationAllowed(true);
       return true;
-    } catch (e) {
-      console.warn("nearby clinics failed:", e);
+    } catch {
       setLocationAllowed(false);
       return false;
     }

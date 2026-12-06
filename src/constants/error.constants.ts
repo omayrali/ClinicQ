@@ -67,6 +67,7 @@ export const STAFF_ERRORS = {
   LOAD_SLOTS_FAILED: "Could not load appointment slots",
   ADD_SLOT_FAILED: "Could not add the appointment slot",
   REMOVE_SLOT_FAILED: "Could not remove the appointment slot",
+  GENERATE_SLOTS_FAILED: "Could not generate the appointment slots",
 };
 
 export const SCHEDULE_VALIDATION = {
@@ -82,10 +83,15 @@ export const SCHEDULE_VALIDATION = {
   SLOT_OVERLAP: "This slot overlaps an existing slot.",
   SLOT_DURATION_MISMATCH: (minutes: number) =>
     `Each slot must be exactly ${minutes} minutes long.`,
+  SAVE_BEFORE_GENERATING: "Save your schedule changes before generating slots.",
 };
 
 export const SCHEDULE_SUCCESS = {
   UPDATE: "Doctor schedule updated successfully.",
   ADD_SLOT: "Appointment slot added successfully.",
   REMOVE_SLOT: "Appointment slot removed successfully.",
+  GENERATE_SLOTS: (count: number) =>
+    count === 0
+      ? "No slots were created. Check the working days in the schedule."
+      : `Created ${count} appointment ${count === 1 ? "slot" : "slots"}.`,
 };

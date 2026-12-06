@@ -2,6 +2,7 @@ import { DOCTOR_ERRORS } from "@/constants/error.constants";
 import { supabase } from "@/data/supabase";
 import type { Doctor, Gender } from "@/models/doctor.model";
 import { DoctorNotFoundError, RepositoryError } from "@/utils/errors";
+import { File } from "expo-file-system";
 
 type DoctorRow = {
   id: string;
@@ -113,8 +114,12 @@ export async function uploadDoctorPhoto(
   imageUri: string,
 ): Promise<string> {
   try {
-    const response = await fetch(imageUri);
-    const buffer = await response.arrayBuffer();
+    const buffer = await new File(imageUri).arrayBuffer();
+
+    if (buffer.byteLength < 100) {
+      throw new RepositoryError(DOCTOR_ERRORS.PHOTO_UPLOAD_FAILED);
+    }
+
     const path = `${doctorId}/photo.jpg`;
 
     const { error } = await supabase.storage

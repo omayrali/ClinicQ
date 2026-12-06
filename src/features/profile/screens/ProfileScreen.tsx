@@ -1,9 +1,9 @@
-import { Avatar, AvatarFallback } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/Card";
 import { Header } from "@/components/ui/Header";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/text";
+import { colors } from "@/theme/tokens";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 import { ProfileMenuItem } from "../components/ProfileMenuItem";
 import { useProfile } from "../viewmodels/useProfile";
@@ -22,26 +22,39 @@ export function ProfileScreen() {
 
   return (
     <Screen
+      scroll
       header={<Header title="Profile" showBack={false} />}
       edges={["top"]}
     >
       <View className="gap-lg pt-md">
-        <Card>
-          <CardContent className="items-center gap-sm">
-            <Avatar alt={user.name} className="size-20">
-              <AvatarFallback className="bg-primary">
-                <Text className="font-inter-bold text-xxl text-primary-foreground">
-                  {user.name[0].toUpperCase()}
-                </Text>
-              </AvatarFallback>
-            </Avatar>
-            <Text className="font-inter-semibold text-xl">{user.name}</Text>
-            <Text className="text-md text-subtext">{user.email}</Text>
-            <Text className="text-md text-subtext">{user.phone}</Text>
-          </CardContent>
-        </Card>
+        <View className="items-center gap-md rounded-md bg-primary p-lg">
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-white/20">
+            <Text className="font-inter-bold text-3xl text-white">
+              {user.name[0].toUpperCase()}
+            </Text>
+          </View>
+          <Text className="font-inter-bold text-xl text-white">
+            {user.name}
+          </Text>
+
+          <View className="w-full gap-sm rounded-sm bg-white/15 p-md">
+            <View className="flex-row items-center gap-sm">
+              <Ionicons name="mail-outline" size={18} color="white" />
+              <Text numberOfLines={1} className="flex-1 text-md text-white">
+                {user.email}
+              </Text>
+            </View>
+            {user.phone !== "" && (
+              <View className="flex-row items-center gap-sm">
+                <Ionicons name="call-outline" size={18} color="white" />
+                <Text className="text-md text-white">{user.phone}</Text>
+              </View>
+            )}
+          </View>
+        </View>
 
         <View className="gap-sm">
+          <Text className="font-inter-semibold text-lg">Account</Text>
           <ProfileMenuItem
             icon="create-outline"
             label="Edit Profile"
@@ -65,6 +78,7 @@ export function ProfileScreen() {
         </View>
 
         <Button size="lg" variant="outline" className="h-12" onPress={logout}>
+          <Ionicons name="log-out-outline" size={20} color={colors.danger} />
           <Text className="font-inter-semibold text-lg text-danger">
             Logout
           </Text>

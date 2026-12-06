@@ -141,3 +141,10 @@ export class StaffSlotRemoveError extends RepositoryError {
     this.name = "StaffSlotRemoveError";
   }
 }
+
+export class StaffSlotsGenerateError extends RepositoryError {
+  constructor() {
+    super(STAFF_ERRORS.GENERATE_SLOTS_FAILED);
+    this.name = "StaffSlotsGenerateError";
+  }
+}

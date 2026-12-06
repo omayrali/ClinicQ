@@ -1,8 +1,14 @@
 import { SLOT_ERRORS } from "@/constants/error.constants";
-import { slots } from "@/data/mock/slots.mock";
 import { supabase } from "@/data/supabase";
 import type { Slot, SlotStatus } from "@/models/slot.model";
-import { RepositoryError, SlotNotFoundError } from "@/utils/errors";
+import {
+  RepositoryError,
+  SlotNotFoundError,
+  StaffSlotAddError,
+  StaffSlotRemoveError,
+  StaffSlotsGenerateError,
+  StaffSlotsLoadError,
+} from "@/utils/errors";
 
 type SlotRow = {
   id: string;
@@ -24,49 +30,95 @@ function toSlot(row: SlotRow): Slot {
   };
 }
 
-export function findSlot(slotId: string): Slot {
-  const slot = slots.find((s) => s.id === slotId);
-  if (!slot) throw new Error("Slot not found");
-  return slot;
-}
-
-function sortByTime(list: Slot[]): Slot[] {
-  return list.sort((a, b) =>
-    (a.date + a.startTime).localeCompare(b.date + b.startTime),
-  );
-}
-
 export async function getSlots(
   doctorId: string,
   date: string,
 ): Promise<Slot[]> {
-  return sortByTime(
-    slots
-      .filter((s) => s.doctorId === doctorId && s.date === date)
-      .map((s) => ({ ...s })),
-  );
+  const { data, error } = await supabase
+    .from("slots")
+    .select("*")
+    .eq("doctor_id", doctorId)
+    .eq("date", date)
+    .order("start_time");
+
+  if (error) {
+    throw new StaffSlotsLoadError();
+  }
+
+  return data.map(toSlot);
 }
 
 export async function addSlot(
   slot: Omit<Slot, "id" | "status">,
 ): Promise<void> {
-  const id = `${slot.doctorId}_${slot.date}_${slot.startTime}`;
+  const { error } = await supabase.from("slots").insert({
+    doctor_id: slot.doctorId,
+    date: slot.date,
+    start_time: slot.startTime,
+    end_time: slot.endTime,
+  });
 
-  if (slots.some((existing) => existing.id === id)) {
-    throw new Error("Slot already exists");
+  if (error) {
+    throw new StaffSlotAddError();
+  }
+}
+
+export async function addSlots(
+  newSlots: Omit<Slot, "id" | "status">[],
+): Promise<number> {
+  if (newSlots.length === 0) {
+    return 0;
   }
 
-  slots.push({ ...slot, id, status: "available" });
+  const { data, error } = await supabase
+    .from("slots")
+    .upsert(
+      newSlots.map((slot) => ({
+        doctor_id: slot.doctorId,
+        date: slot.date,
+        start_time: slot.startTime,
+        end_time: slot.endTime,
+      })),
+      { onConflict: "doctor_id,date,start_time", ignoreDuplicates: true },
+    )
+    .select();
+
+  if (error) {
+    throw new StaffSlotsGenerateError();
+  }
+
+  return data.length;
+}
+
+export async function removeAvailableSlots(
+  doctorId: string,
+  fromDate: string,
+  toDate: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from("slots")
+    .delete()
+    .eq("doctor_id", doctorId)
+    .eq("status", "available")
+    .gte("date", fromDate)
+    .lte("date", toDate);
+
+  if (error) {
+    throw new StaffSlotsGenerateError();
+  }
 }
 
 export async function removeSlot(slotId: string): Promise<void> {
-  const slot = findSlot(slotId);
+  const { data, error } = await supabase
+    .from("slots")
+    .delete()
+    .eq("id", slotId)
+    .neq("status", "booked")
+    .select();
 
-  if (slot.status === "booked") {
-    throw new Error("Booked slots cannot be removed");
+  if (error || data.length === 0) {
+    throw new StaffSlotRemoveError();
   }
-
-  slots.splice(slots.indexOf(slot), 1);
 }
 
 export async function getSlotsByDoctor(doctorId: string): Promise<Slot[]> {
@@ -117,22 +169,27 @@ export async function setSlotStatus(
   }
 }
 
-export async function blockSlot(slotId: string): Promise<void> {
-  const slot = findSlot(slotId);
+async function changeSlotStatus(
+  slotId: string,
+  from: SlotStatus,
+  to: SlotStatus,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("slots")
+    .update({ status: to })
+    .eq("id", slotId)
+    .eq("status", from)
+    .select();
 
-  if (slot.status !== "available") {
-    throw new Error("Only available slots can be blocked");
+  if (error || data.length === 0) {
+    throw new RepositoryError(SLOT_ERRORS.UPDATE_FAILED);
   }
+}
 
-  slot.status = "blocked";
+export async function blockSlot(slotId: string): Promise<void> {
+  await changeSlotStatus(slotId, "available", "blocked");
 }
 
 export async function unblockSlot(slotId: string): Promise<void> {
-  const slot = findSlot(slotId);
-
-  if (slot.status !== "blocked") {
-    throw new Error("Slot is not blocked");
-  }
-
-  slot.status = "available";
+  await changeSlotStatus(slotId, "blocked", "available");
 }

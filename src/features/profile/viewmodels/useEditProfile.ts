@@ -123,10 +123,10 @@ export function useEditProfile() {
         type: "general",
         title: "Profile updated",
         message: "Your profile details have changed.",
-      }).catch((e) => console.warn("Profile notification failed", e));
+      }).catch(() => {});
 
       showNow("Profile updated", "Your profile details have changed.").catch(
-        (e) => console.warn("Device notification failed", e),
+        () => {},
       );
 
       Alert.alert(

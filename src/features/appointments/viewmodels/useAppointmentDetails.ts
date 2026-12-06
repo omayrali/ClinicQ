@@ -78,11 +78,11 @@ export function useAppointmentDetails() {
       type: "cancellation",
       title,
       message,
-    }).catch((e) => console.warn("Cancel notification failed", e));
+    }).catch(() => {});
 
     cancelReminder(appointment.id)
       .then(() => showNow(title, message))
-      .catch((e) => console.warn("Device notification failed", e));
+      .catch(() => {});
 
     reload();
   }

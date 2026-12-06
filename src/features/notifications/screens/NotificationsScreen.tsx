@@ -66,6 +66,7 @@ export function NotificationsScreen() {
       header={
         <Header
           title="Notifications"
+          showBack
           right={
             hasUnread ? (
               <Button

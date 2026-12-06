@@ -61,9 +61,12 @@ const sections = [
 export function TermsScreen() {
   return (
     <Screen scroll header={<Header title="Terms and Conditions" showBack />}>
-      <View className="gap-md py-md">
+      <View className="gap-sm py-md">
         {sections.map((section) => (
-          <View key={section.title} className="gap-xs">
+          <View
+            key={section.title}
+            className="gap-xs rounded-xl border border-border bg-surface p-md"
+          >
             <Text className="font-inter-semibold text-md">{section.title}</Text>
             <Text className="text-md text-subtext">{section.body}</Text>
           </View>

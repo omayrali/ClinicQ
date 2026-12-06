@@ -10,7 +10,7 @@ import { useHome } from "@/features/doctors/viewmodels/useHome";
 import { colors } from "@/theme/tokens";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -32,7 +32,7 @@ export function HomeScreen() {
     unreadCount,
     nearbyDoctors,
     locationAllowed,
-    nearbyError,
+    findingNearby,
     showNearby,
     enableLocation,
   } = useHome();
@@ -156,14 +156,14 @@ export function HomeScreen() {
                 <Text className="text-md text-muted">
                   Allow location access to see the clinics closest to you.
                 </Text>
-                <Button onPress={enableLocation}>
-                  <Text>Show clinics near me</Text>
+                <Button disabled={findingNearby} onPress={enableLocation}>
+                  {findingNearby ? (
+                    <ActivityIndicator color={colors.surface} />
+                  ) : (
+                    <Text>Show clinics near me</Text>
+                  )}
                 </Button>
               </View>
-            )}
-
-            {nearbyError !== "" && (
-              <Text className="text-md text-danger">{nearbyError}</Text>
             )}
 
             {locationAllowed && nearbyDoctors.length > 0 && (
